@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#12234a" />
+    <title>微光 · 小满的雨声手记</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="world" aria-hidden="true">
+      <img class="show" id="rain" src="assets/rain.png" alt="" fetchpriority="high" />
+      <img id="dusk" src="assets/dusk.png" alt="" />
+      <img id="sunset" src="assets/sunset.png" alt="" />
+      <div id="shade"></div>
+      <canvas id="motes"></canvas>
+      <div id="halo"></div>
+    </div>
+    <header>
+      <nav id="back"></nav>
+      <nav id="tools"></nav>
+    </header>
+    <main id="page"></main>
+    <dialog id="panel" aria-labelledby="panelTitle"></dialog>
+    <div id="notice" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

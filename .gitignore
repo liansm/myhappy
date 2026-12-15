@@ -1,0 +1,29 @@
+# Tools, dependencies and local settings
+/.engine/
+node_modules/
+__pycache__/
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pfx
+*.p12
+*.key
+*.pem
+export_credentials.cfg
+.godot/
+
+# Generated QA captures and early scratch scene
+.qa/sandbox.gd
+.qa/*.jpg
+.qa/*.avi
+.qa/*.png
+.qa/*.log
+
+# Local distributions, recordings and the generated offline web bundle
+/Build/*
+!/Build/*.md
+!/Build/*.png
+!/Build/Xiaoman.glb
+/微光.html
