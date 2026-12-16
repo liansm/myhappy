@@ -30,6 +30,8 @@ var legs=[]
 var arms=[]
 var fringe=[]
 var eyes=[]
+var resting=false
+var lashes=[]
 var brows=[]
 var ribbons=[]
 var clip
@@ -156,6 +158,15 @@ func build_head():
 		for j in 3:
 			ball(cheek,Vector3((j-1)*.013,0,.002),Vector3(.002,.008,.002),"ec998d",8).rotation.z=-.52
 		batch(eye)
+		var lid=joint(face,eye.position,"RestingEye")
+		for j in 14:
+			var a=j/7.-1.
+			var b=a+1./7.
+			stem(lid,Vector3(.061*s*a,.016*a*a-.012,.015-.006*a*a),Vector3(.061*s*b,.016*b*b-.012,.015-.006*b*b),.004+.002*a,"!271b37",.004+.002*b,8)
+		stem(lid,Vector3(.051*s,0,.012),Vector3(.075*s,.017,.006),.006,"!271b37",.0002)
+		batch(lid)
+		lid.visible=false
+		lashes.append(lid)
 	ball(face,Vector3(0,-.092,.187),Vector3(.008,.009,.007),"f4b99e")
 	mouth=joint(face,Vector3(0,-.140,.182),"Smile")
 	for i in 12:
@@ -239,6 +250,11 @@ func pose(delta,awake,stand,speed,holding):
 		var s=i*2.0-1
 		eyes[i].scale.y=maxf(.052,blink*(.78+.22*awake)*eyelid_scale)
 		eyes[i].rotation.z=s*(-.13*sad+.045+eye_slant)
+		eyes[i].visible=not resting
+		lashes[i].visible=resting
+		if resting:
+			lashes[i].transform=eyes[i].transform
+			lashes[i].scale.y=1.
 		brows[i].rotation.z=-s*(.30*sad+.025+brow_slant)
 		ribbons[i].rotation.x=.1+.69*movement+.09*sin(clock*3+i)+.18*movement*cos(phase*2)
 		var wave=s*cos(phase)

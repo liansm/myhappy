@@ -8,6 +8,8 @@ var PATH="user://Light.ini" if not OS.get_cmdline_user_args().has("--review") el
 var girl=Hero.new()
 var valley=Valley.new()
 var ui=Screen.new()
+var meditation=preload("res://Meditation.gd").new()
+var trip=preload("res://FieldTrip.gd").new()
 var cam=Camera3D.new()
 var prefs=ConfigFile.new()
 var music
@@ -57,11 +59,13 @@ func _ready():
 	saved=prefs.get_value("play","lit",false)
 	mute=prefs.get_value("play","mute",false)
 	add_child(valley)
+	valley.village.restore(prefs,PATH)
+	add_child(trip)
 	girl.name="Xiaoman"
 	add_child(girl)
 	add_child(cam)
 	cam.near=.035
-	cam.far=165
+	cam.far=245
 	cam.current=true
 	var layer=CanvasLayer.new()
 	add_child(layer)
@@ -76,6 +80,7 @@ func _ready():
 	chime=sound(preload("res://chime.wav"),-9,false)
 	AudioServer.set_bus_mute(0,mute)
 	ui.muted=mute
+	add_child(meditation)
 	started=true
 	opening()
 	if OS.get_cmdline_user_args().has("--review"):review()
@@ -92,6 +97,8 @@ func sound(stream,db,loop=true):
 	return a
 
 func opening():
+	trip.reset()
+	if started:valley.meadow.follow(HOME)
 	if tea_tween:tea_tween.kill()
 	mode="title";step=0;scene_time=0;reply=0
 	velocity=Vector3.ZERO;up=0;lift=0;warmth=0;target=0
@@ -112,12 +119,14 @@ func indoor_reset():
 	indoors=true
 	valley.inside.visible=true
 	stick_id=-2;look_id=-2;stick_pos=Vector2.ZERO
-	yaw=0;tilt=.19;zoom=3.9
+	yaw=0;tilt=.13;zoom=5.16
 
 func refresh():
 	if not started:return
+	if mode!="walk" or trip.panel!="":ui.visible=true
 	ui.auto_walk=auto_go
 	match mode:
+		"meditation":meditation.render()
 		"title":ui.opening()
 		"edit":ui.mirror(drafts[selected],selected,tab_index,lit_preview,drafts!=looks or selected!=active_look)
 		"story":dialogue()
@@ -126,6 +135,7 @@ func refresh():
 			ui.roam(got)
 			ui.update_goal(got,indoors)
 			ui.note("")
+			trip.attach()
 		"end":ui.ending()
 
 func dialogue():
@@ -139,10 +149,18 @@ func dialogue():
 		6:ui.dialogue("小满","你说，累了就让纸空着。今天没做完的事，你也可以先放一放。" if reply==0 else "原来你也有这样的日子。那就轮到我了。今天，换我陪着你。",["一起去外面透口气"],"",1)
 
 func action(id):
+	if mode=="walk" or (mode=="title" and id=="yard"):
+		if trip.handle(id):return
+	if mode=="meditation":
+		meditation.select(id)
+		return
 	if mode=="edit":
 		editor_action(id)
 		return
 	match id:
+		"meditate":
+			trip.cancel()
+			if mode in ["title","walk"]:meditation.enter()
 		"edit":
 			mode="edit"
 			drafts=looks.duplicate(true)
@@ -211,6 +229,14 @@ func action(id):
 			ui.update_goal(got,indoors)
 
 func _unhandled_input(e):
+	if mode=="walk" and trip.panel!="":
+		if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_M]:action("close")
+		return
+	if mode=="meditation":
+		if e is InputEventKey and e.pressed and not e.echo:
+			if e.keycode==KEY_ESCAPE:meditation.select("leave")
+			if e.keycode==KEY_SPACE:meditation.select("pause")
+		return
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_ESCAPE:opening()
@@ -218,7 +244,10 @@ func _unhandled_input(e):
 			KEY_SPACE,KEY_ENTER:
 				if mode=="title":action("start")
 				elif mode=="story" or mode=="end":action("choice0")
-			KEY_R:yaw=0;tilt=.19;zoom=3.9
+			KEY_R:yaw=0;tilt=.13;zoom=5.16
+			KEY_E:if mode=="walk":action("interact")
+			KEY_M:if mode=="walk":action("map")
+			KEY_H:if mode=="walk":ui.visible=not ui.visible
 			KEY_2:if mode=="story" and step in [0,1,3]:action("choice1")
 	if mode=="story" and step in [2,4] and ((e is InputEventMouseButton and e.button_index==1 and e.pressed) or (e is InputEventScreenTouch and e.pressed)):
 		var loc=girl.spark.global_position if step==4 else Vector3(-1.68,.77,-1.962)
@@ -253,18 +282,23 @@ func drag(id,pos,rel):
 	elif id==look_id and not indoors:
 		yaw-=rel.x*.005;tilt=clampf(tilt+rel.y*.004,.006,.89)
 		auto_go=false
+		trip.cancel()
 
 func note(value):
 	notice_time=3.55
 	ui.note(value)
 
 func moving(dt):
+	if trip.panel!="":return
 	var input=Input.get_vector("ui_left","ui_right","ui_up","ui_down")+stick_pos
 	input.x+=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))
 	input.y+=int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W))
 	var dir=Vector3(input.x,0,input.y).limit_length().rotated(Vector3.UP,yaw)
 	if dir.length()>.088:
 		auto_go=false
+		trip.cancel()
+	elif trip.target!=-1:
+		dir=trip.steer(dt)
 	elif auto_go:
 		var dest
 		if auto_index==0:
@@ -285,32 +319,37 @@ func moving(dt):
 		dir=dir.normalized()
 		yaw=lerp_angle(yaw,0,dt*3)
 	var fast=running or Input.is_key_pressed(KEY_SHIFT)
-	var speed=4.95 if fast else 2.02
-	velocity=velocity.move_toward(dir*speed,dt*15.8)
+	var speed=(5.95 if not indoors and not auto_go else 4.95) if fast else 2.02
+	# The grid includes safe turns around fences. Inertia could cut through a gatepost.
+	velocity=dir*speed if trip.target!=-1 else velocity.move_toward(dir*speed,dt*15.8)
 	var old=girl.position
 	var delta=velocity*dt
 	var nx=old+Vector3(delta.x,0,0)
 	if valley.passable(nx):girl.position=nx
 	var nz=girl.position+Vector3(0,0,delta.z)
 	if valley.passable(nz):girl.position=nz
+	girl.position.y=valley.meadow.ground(girl.position.x,girl.position.z)
 	footspeed=old.distance_to(girl.position)/maxf(.0001,dt)
 	if dir.length()>.05:
 		girl.rotation.y=lerp_angle(girl.rotation.y,atan2(dir.x,dir.z),1-exp(-dt*11))
-	if indoors and girl.position.z< -2.804:
+	if indoors and not valley.in_house(girl.position):
 		indoors=false
+		valley.village.visit()
 		note("小满  ·  原来雨后的风，是青草的味道。")
-	elif not indoors and girl.position.z>= -2.804:
+	elif not indoors and valley.in_house(girl.position):
 		indoor_reset()
 		note("小满  ·  回来啦。窗边的位子还在。")
 	ui.auto_walk=auto_go
 	ui.update_goal(got,indoors)
+	trip.update(dt)
 	ui.knob.position=ui.stick.position+Vector2(51,51)+stick_pos*52
-	if auto_go and footspeed<.07 and velocity.length()>.5:
+	if (auto_go or trip.target!=-1) and footspeed<.07 and velocity.length()>.5:
+		trip.cancel()
 		auto_go=false
 		note("前面有东西挡住了，换个方向走走吧。")
 	for i in 4:
 		var b=valley.blooms[i]
-		if b.visible and b.position.distance_to(girl.position+Vector3.UP)<.92:
+		if trip.target==-1 and b.visible and b.position.distance_to(girl.position+Vector3.UP)<.92:
 			b.visible=false;got+=1;chime.play()
 			note(["好像踩进了一小片阳光。","你听，树上有只鸟在唱歌。","想跑就跑吧，不用赶到哪里去。","把今天的风，夹进雨声手记。"][got-1])
 			if got==4:
@@ -350,29 +389,32 @@ func compose(snap=false):
 		aim=hero+Vector3(0,.716,0)
 		fov=42
 	else:
-		fov=53 if indoors else 58
+		fov=53 if indoors else 55+minf(4.,footspeed*.69)
 		if indoors:
 			var dst=clampf(3.53-hero.z,.59,3.22)
 			pos=hero+Vector3(.03,2.38 if dst>1.6 else 2.71,dst)
 			aim=hero+Vector3(0,.91,0)
 		else:
-			pos=focus+Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,yaw)*zoom
-			aim=focus+Vector3(0,.034,0)
+			aim=focus+Vector3(0,.31,0)
+			pos=valley.safe_camera(aim,aim+Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,yaw)*zoom)
 	var a=1.0 if snap else 1.0-exp(-get_process_delta_time()*6.2)
 	cam.position=cam.position.lerp(pos,a)
 	var dest=cam.global_transform.looking_at(aim,Vector3.UP)
 	cam.quaternion=cam.quaternion.slerp(dest.basis.get_rotation_quaternion(),a).normalized()
 	cam.fov=lerpf(cam.fov,fov,a)
-	valley.inside.visible=indoors or cam.position.z< -2.96 or abs(cam.position.x)>4.68
+	valley.inside.visible=indoors or cam.position.z< -3.29 or abs(cam.position.x)>4.68 or cam.position.z>4.4
 	if is_instance_valid(ui.tea_mark):
 		var point=girl.spark.global_position if step==4 else Vector3(-1.68,.82,-1.962)
 		ui.tea_mark.position=cam.unproject_position(point)+Vector2(-178,-45)
 
 func _process(delta):
 	if debug_shots:return
-	simulate(minf(delta,.05))
+	simulate(delta if mode=="meditation" else minf(delta,.05))
 
 func simulate(dt):
+	if mode=="meditation":
+		meditation.tick(dt)
+		return
 	total+=dt;scene_time+=dt
 	if mode=="edit":
 		pose_for_mirror(dt)
@@ -459,6 +501,30 @@ func review():
 	action("reset_face")
 	action("save_face")
 	forward_time(72);await shot("title")
+	if prefs.has_section("meditation"):prefs.erase_section("meditation")
+	action("meditate")
+	action("sound0")
+	action("guide1")
+	action("voice1")
+	action("length0")
+	action("begin")
+	simulate(12.)
+	if not meditation.narration.playing or not meditation.narration.stream.resource_path.ends_with("zh0_01.ogg"):
+		get_tree().quit(9)
+		return
+	print("CHECK bundled voice passed")
+	action("pause")
+	simulate(30.)
+	if meditation.elapsed!=12 or meditation.scene!="paused":
+		get_tree().quit(7)
+		return
+	action("pause")
+	simulate(48.)
+	if meditation.scene!="done":
+		get_tree().quit(8)
+		return
+	action("leave")
+	print("CHECK meditation completed and returned")
 	action("start")
 	forward_time(40);await shot("greet")
 	action("choice1");action("choice0")
@@ -493,6 +559,19 @@ func review():
 		get_tree().quit(4)
 		return
 	print("CHECK return and manual exit passed")
+	opening()
+	action("yard")
+	action("map")
+	action("travel3")
+	forward_time(525)
+	if trip.near!=4 or trip.target!=-1:
+		get_tree().quit(10)
+		return
+	action("interact")
+	if not valley.village.lit[0]:
+		get_tree().quit(11)
+		return
+	print("CHECK meadow and lamp passed")
 	get_tree().quit()
 
 

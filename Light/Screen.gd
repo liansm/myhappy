@@ -25,6 +25,8 @@ var tip
 var message
 var task
 var weather
+var road_button
+var run_button
 var muted=false
 var resume=false
 var auto_walk=false
@@ -142,6 +144,7 @@ func opening():
 	fade(true,"081333f8",.616)
 	fade(false,"070e2880",.27)
 	header(false)
+	button("meditate","窗边冥想",width-314,29,151,51,false,19)
 	var cx=width*.231
 	var cy=height*.426
 	text("点亮",cx-218,cy-166,436,156,146,WHITE,true,brush)
@@ -152,8 +155,9 @@ func opening():
 	text("L  I  G  H  T",cx-118,cy-19,236,52,23,GOLD,true,serif)
 	text("雨停之前，陪我坐一会儿吧。",cx-230,cy+52,460,61,23,WHITE,true,serif)
 	button("start","回 到 窗 边" if resume else "初 次 相 遇",cx-137,cy+157,274,64,true,23)
-	button("edit","角色捏脸",cx-137 if resume else cx-108,cy+237,131 if resume else 216,54,false,19)
+	button("edit","角色捏脸",cx-137,cy+237,131 if resume else 274,54,false,19)
 	if resume:button("replay","重温故事",cx+6,cy+237,131,54,false,19)
+	button("yard","去小院   ·   风铃原野",cx-137,cy+305,274,57,false,20)
 	text("小 满   /   雨 声 手 记",46,height-74,430,42,17,"e9def5")
 	button("quit","退出",width-148,height-86,112,51,false,18)
 
@@ -180,17 +184,18 @@ func dialogue(name_,line,choices,object_name="",mode=0):
 func roam(got):
 	clear()
 	header()
+	button("meditate","窗边冥想",width-314,29,151,51,false,19)
 	task=panel((width-418)/2,27,418,58,"132441cc","fff2d244",30)
 	goal=text("",(width-418)/2,27,418,58,20,GOLD,true)
 	stick=panel(66,height-227,158,158,"17264268","fffcf29c",79)
 	knob=panel(117,height-176,56,56,"fff5d9cf","ffffffff",29)
 	text("移动" if OS.has_feature("mobile") else "W A S D   移动",49,height-68,191,43,17,WHITE,true)
-	button("run","奔跑",width-171,height-195,114,114,true,23)
-	button("auto","沿路走",width-348,height-159,152,59)
+	run_button=button("run","奔跑",width-171,height-195,114,114,true,23)
+	road_button=button("auto","沿路走",width-348,height-159,152,59)
 	text("" if OS.has_feature("mobile") else "Shift   奔跑",width-202,height-67,174,39,17,WHITE,true)
 	message=panel((width-580)/2,height-114,580,62,"172644dc","ffe8ab75",31)
 	tip=text("",(width-580)/2,height-114,580,62,19,WHITE,true)
-	hint=text("拖动空白处转动视角" if OS.has_feature("mobile") else "拖动空白处转动视角    ·    R 视角归位",width*.5-297,height-53,594,42,16,"fff4d5",true)
+	hint=text("拖动空白处转动视角" if OS.has_feature("mobile") else "拖动空白处转动视角    ·    R 视角归位    ·    H 隐藏界面",width*.5-297,height-53,594,42,16,"fff4d5",true)
 	update_goal(got,true)
 
 func update_goal(got,indoors):

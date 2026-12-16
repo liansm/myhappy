@@ -15,11 +15,10 @@ var weather
 var window_light
 var stars=[]
 var blooms=[]
-var leaves=[]
+var meadow=preload("res://Meadow.gd").new()
+var village=preload("res://Village.gd").new()
 var obstructions=[]
 var glints
-var grass
-var rest_spot=Vector3(1.85,0,-21.0)
 var elapsed=0.0
 var ambience
 var threshold=0.0
@@ -39,7 +38,7 @@ func _ready():
 func lighting():
 	sun=DirectionalLight3D.new()
 	add_child(sun)
-	sun.rotation_degrees=Vector3(-37,156,0)
+	sun.rotation_degrees=Vector3(-40,137,0)
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=42
 	sun.shadow_blur=1.6
@@ -58,18 +57,20 @@ func lighting():
 	ambience.fog_sky_affect=.02
 	ambience.fog_light_energy=.69
 	ambience.fog_height=0
-	ambience.fog_height_density=.11
+	ambience.fog_height_density=.018
 	var sh=Shader.new()
 	sh.code="""shader_type sky;
 	uniform sampler2D art : source_color,filter_linear;
 	uniform float day;
 	void sky(){
 		float az=atan(EYEDIR.x,-EYEDIR.z);
-		float u=0.5+0.5*sin(az*1.5-0.34);
+		float u=0.5+0.308*asin(sin(az*2.-0.34));
 		float v=clamp(0.87-asin(EYEDIR.y)*1.54,0.0,1.0);
 		vec3 rgb=texture(art,vec2(u,v)).rgb;
 		vec3 dusk=mix(vec3(0.015,0.026,0.105),vec3(.19,.35,.62),dot(rgb,vec3(.3,.55,.15)));
-		COLOR=mix(dusk,rgb*1.12,day);
+		vec3 azure=mix(vec3(0.26,0.64,0.92),vec3(.07,.4,.81),smoothstep(.02,.51,EYEDIR.y));
+		vec3 sky=mix(azure,rgb*1.16,smoothstep(.41,.85,rgb.g)*.83+.17);
+		COLOR=mix(dusk,sky,day);
 	}"""
 	sky_mat=ShaderMaterial.new()
 	sky_mat.shader=sh
@@ -83,11 +84,11 @@ func lighting():
 
 func set_day(value):
 	threshold=value
-	sun.light_color=Color("a1b6ff").lerp(Color("ffe4b3"),value)
-	sun.light_energy=lerpf(.37,.67,value)
+	sun.light_color=Color("a1b6ff").lerp(Color("ffedcd"),value)
+	sun.light_energy=lerpf(.37,.51,value)
 	ambience.ambient_light_color=Color("8491bf").lerp(Color("e4e5ff"),value)
-	ambience.fog_light_color=Color("697dba").lerp(Color("ecd9d2"),value)
-	ambience.fog_density=lerpf(.052,.011,value)
+	ambience.fog_light_color=Color("697dba").lerp(Color("b8e3ff"),value)
+	ambience.fog_density=lerpf(.052,.009,value)
 	sky_mat.set_shader_parameter("day",value)
 	room_fill.light_color=Color("c1caff").lerp(Color("ffe5ba"),value)
 	room_fill.light_energy=.33+value*.31
@@ -260,153 +261,42 @@ const GILT="f4bd71"
 func road(z):
 	return 1.82+smoothstep(3,9,-z)*1.35*sin((-z-4)*.39)
 
-func tree(p,x,z,h,kind):
-	var a=Vector3(x,-.23,z)
-	var b=a+Vector3(.3,h*.59,0)
-	stem(p,a,b,h*.061,"714648",h*.032,9)
-	obstructions.append(Rect2(x-h*.051,z-h*.051,h*.102,h*.102))
-	for i in 8:
-		var t=i*2.397
-		var c=b+Vector3(h*.259*sin(t),h*(.114+float(i%4)*.064),h*.24*cos(t))
-		stem(p,b-Vector3(0,h*.18,0),c,h*.033,"724b44",.027,7)
-		var pal=[["5b9462","7eae60","89b952","a9cc62"],["d37c9a","f7b3bc","ffcbca","ffdfd3"],["42806a","568e66","639d69","84af6a"]][kind]
-		var q=ball(p,c,Vector3(h*.269,h*.191,h*.265),pal[i%4],10)
-		q.rotation.z=randf_range(-.4,.4)
-		for j in 5:
-			ball(p,c+Vector3(randf_range(-.21,.21),randf_range(-.117,.165),randf_range(-.21,.21))*h,Vector3(.136,.11,.139)*h,pal[randi_range(0,3)],7)
-
-func fence(p,x,z,num,along):
-	for i in num:
-		var a=Vector3(x,0,z)+(Vector3.RIGHT if along else Vector3.FORWARD)*i*1.6
-		box(p,a+Vector3.UP*.475,Vector3(.138,.95,.138),"aa694e")
-		cyl(p,a+Vector3.UP*.995,.142,.123,"db9b68",.01,4).rotation.y=PI/4
-		if i<num-1:
-			for h in [.312,.705]:
-				box(p,a+Vector3.UP*h+(Vector3.RIGHT if along else Vector3.FORWARD)*.8,Vector3(1.625,.097,.074) if along else Vector3(.074,.097,1.625),"c78e5c")
-	if along:obstructions.append(Rect2(x-.08,z-.08,(num-1)*1.6+.16,.16))
-	else:obstructions.append(Rect2(x-.08,z-.08-(num-1)*1.6,.16,1.6*(num-1)+.16))
-
 func garden():
-	var p=outside
-	box(p,Vector3(0,-.23,-9),Vector3(120,.415,116),"699e5e")
-	for i in 70:
-		var a=i*2.4
-		var d=randf_range(32,52)
-		ball(p,Vector3(cos(a)*d,-1.75,sin(a)*d-11),Vector3(9,randf_range(3,8),11),["80aa72","70a07c","759a74","9ebd71"].pick_random(),14)
-	for i in 94:
-		var x=randf_range(-36,36);var z=randf_range(-44,13)
-		if abs(x)<14 and z>-31 and z<6:continue
-		if abs(x)<7 and z< -27:continue
-		var h=randf_range(3,9)
-		cyl(p,Vector3(x,1,z),3,.193,TIMBER)
-		for j in 3:cyl(p,Vector3(x,h*(.36+.19*j),z),h*.59,h*(.28-.051*j),["447a6b","599476","71a663"][j],0,9)
-	for t in [[-5,-5,4.5,2],[6,-8.7,5.2,1],[-4.4,-13,5.6,1],[7.6,-15,5.2,0],[-8,-19,7,2],[7.1,-23,6.4,1],[-6.7,-26,5.3,0],[11,-27,7.6,2],[-9,-9,5.3,0],[9,-1,6.4,2]]:
-		tree(p,t[0],t[1],t[2],t[3])
-	for x in [-11,11]:fence(p,x,-2,19,false)
-	fence(p,-11,-30.8,15,true)
-	fence(p,-10.95,-2,5,true)
-	fence(p,4.48,-2,5,true)
-	# Stepping stones, luminous waypoint and a reading seat at the far end
-	for i in 41:
-		var z=-3.36-i*.557
-		var a=Vector3(road(z),-.074,z)
-		var q=ball(p,a,Vector3(.88,.099,.572),"d6b489" if i%2 else "e3ca95",12)
-		q.rotation.y=randf_range(-.31,.31)
-		if i%3==0:ball(p,a+Vector3(1.1,.01,.21),Vector3(.25,.078,.19),"afa29a",8)
-	for x in [-1.64,5.9]:
-		for i in 3:
-			var z=-7.55-i*7.69
-			stem(p,Vector3(x,0,z),Vector3(x,1.88,z),.054,TIMBER)
-			cyl(p,Vector3(x,1.92,z),.112,.206,TIMBER,.08,6)
-			cyl(p,Vector3(x,1.69,z),.324,.128,"*ffb555",.113,6)
-			cyl(p,Vector3(x,1.51,z),.058,.148,TIMBER)
-	for h in [.44,.63,.82]:
-		box(p,Vector3(1.85,h,-24.2),Vector3(2.2,.158,.098),WOOD)
-	for z in [-24.02,-23.8]:box(p,Vector3(1.85,.415,z),Vector3(2.2,.095,.191),EDGE)
-	for x in [.99,2.71]:
-		for z in [-24.17,-23.81]:box(p,Vector3(x,.218,z),Vector3(.13,.45,.13),TIMBER)
-	obstructions.append(Rect2(.71,-24.3,2.3,.65))
-	for j in 220:
-		var x=randf_range(-14,14);var z=randf_range(-32,-3.57)
-		if abs(x-road(z))<2.47 or (abs(x)<5.8 and z>-7):continue
-		var h=randf_range(.23,.94)
-		ball(p,Vector3(x,-.06,z),Vector3(h,h*.72,h*.83),["79a852","709a50","5c955e","83b658"].pick_random(),9)
-		if h>.51:obstructions.append(Rect2(x-h*.64,z-h*.53,h*1.28,h*1.06))
+	outside.add_child(meadow)
+	meadow.build(self)
+	outside.add_child(village)
+	village.build(self)
 	for i in 4:
 		var a=Vector3(road(-5-i*5.29),1.1,-5-i*5.29)
 		var wish=joint(self,a,"FieldStar")
 		star(wish,Vector3.ZERO,.19,"*ffc84b")
 		hoop(wish,Vector3.ZERO,.245,.012,"*fff4b7").rotation.x=PI/2
 		blooms.append(wish)
-	batch(p)
-	plant_meadow()
 
-func plant_meadow():
-	# One instanced field of bent tapered blades and six-petal blossoms.
-	var base=joint(self)
-	for i in 5:
-		var v=Vector3(randf_range(-.084,.084),0,randf_range(-.084,.084))
-		var end=v+Vector3(randf_range(-.09,.09),randf_range(.12,.27),randf_range(-.09,.09))
-		stem(base,v,end,.022,"ffffff",.001,3)
-	batch(base)
-	var blade=base.get_child(0).mesh
-	base.free()
-	var flower=joint(self)
-	for j in 5:
-		var a=j*TAU/5
-		ball(flower,Vector3(.046*sin(a),.296,.046*cos(a)),Vector3(.034,.020,.051),"ffffff",6).rotation.y=a
-	ball(flower,Vector3(0,.305,0),.032,"ffffff",6)
-	batch(flower)
-	var petals=flower.get_child(0).mesh
-	flower.free()
-	var greens=[];var colors=[];var heads=[];var shades=[]
-	for j in (3400 if OS.has_feature("mobile") else 10500):
-		var z=randf_range(-31.4,-3.07);var x=randf_range(-13,13)
-		if abs(road(z)-x)<.91:continue
-		var size=randf_range(.48,1.38)
-		var tr=Transform3D(Basis(Vector3.UP,randf()*TAU).scaled(Vector3.ONE*size),Vector3(x,-.031,z))
-		greens.append(tr)
-		colors.append(Color(["568f50","7bb654","a5ca4e","609e49","bfcc58"].pick_random()))
-		if j%7==0:
-			heads.append(tr)
-			shades.append(Color(["fffadd","fff0dd","ffc76d","e3d2ff","feaec0"].pick_random()))
-	instanced(blade,greens,colors)
-	instanced(petals,heads,shades)
-
-func instanced(mesh,trans,colors):
-	var mm=MultiMesh.new()
-	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.use_colors=true
-	mm.mesh=mesh
-	mm.instance_count=trans.size()
-	for i in trans.size():
-		mm.set_instance_transform(i,trans[i])
-		mm.set_instance_color(i,colors[i])
-	var field=MultiMeshInstance3D.new()
-	field.multimesh=mm
-	field.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var shader=Shader.new()
-	shader.code="""shader_type spatial;
-	render_mode cull_disabled,specular_disabled;
-	void vertex(){
-		VERTEX.x+=VERTEX.y*0.23*sin(TIME*1.7+MODEL_MATRIX[3].z*.8+MODEL_MATRIX[3].x*2.0);
-	}
-	void fragment(){
-		ALBEDO=COLOR.rgb;
-	}"""
-	var material=ShaderMaterial.new()
-	material.shader=shader
-	field.material_override=material
-	outside.add_child(field)
+func in_house(at):
+	return absf(at.x)<4.48 and at.z> -2.804 and at.z<4.12
 
 func passable(pos):
-	if abs(pos.x)>10.62 or pos.z< -30.45 or pos.z>3.45:return false
-	if pos.z> -3.09:
-		if abs(pos.x)>3.82:return false
-		if pos.z< -2.35 and abs(pos.x-1.83)>.65:return false
+	var pt=Vector2(pos.x,pos.z)
+	if not meadow.LIMITS.has_point(pt):return false
+	if absf(pos.x)<4.73 and pos.z> -3.16 and pos.z<4.35:
+		if absf(pos.x)>3.82 or pos.z>3.45:return false
+		if pos.z< -2.35 and absf(pos.x-1.83)>.65:return false
 	for rect in obstructions:
-		if rect.grow(.207).has_point(Vector2(pos.x,pos.z)):return false
+		if rect.grow(.207).has_point(pt):return false
 	return true
+
+func safe_camera(focus,desired):
+	var last=focus
+	for i in range(1,17):
+		var pos=focus.lerp(desired,i/16.)
+		var pt=Vector2(pos.x,pos.z)
+		for rect in village.roof_bounds:
+			if rect.has_point(pt):
+				return last if i>=5 else focus+Vector3.UP*2.45+(desired-focus).normalized()*.12
+		if pos.y<meadow.ground(pos.x,pos.z)+.34:pos.y=meadow.ground(pos.x,pos.z)+.34
+		last=pos
+	return last
 
 func _process(delta):
 	elapsed+=delta
