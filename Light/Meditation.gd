@@ -51,6 +51,7 @@ func duration():
 
 func enter():
 	previous = game.mode
+	game.lotus.enter_session()
 	original_pose = game.girl.transform
 	game.mode = "meditation"
 	game.stick_id = -2
@@ -92,6 +93,7 @@ func leave():
 	stop_audio()
 	get_tree().quit_on_go_back = true
 	game.mode = previous
+	game.lotus.leave_session()
 	game.valley.set_day(game.warmth)
 	game.girl.transform = original_pose
 	game.girl.resting = false
@@ -140,9 +142,11 @@ func sync_audio(dt):
 	if audible:
 		var tau = .095 if speaking else .85
 		duck_db = lerpf(duck_db, -7.5 if speaking else 0., 1. - exp(-dt/tau))
+	game.lotus.session_gain = db_to_linear(duck_db) * fade if audible else 0.
 	for i in players.size():
 		var p = players[i]
 		var vol = volume[1] if i==3 else (volume[0] if ambience==i else 0)
+		if i == 3 and game.lotus.selected >= 0:vol = 0
 		var goal = db_to_linear(LEVEL[i] + duck_db) * vol * .01 * fade if audible and not game.mute else 0.
 		if goal > 0 and not p.playing:
 			p.volume_db = -80.
@@ -159,7 +163,7 @@ func sync_audio(dt):
 func _notification(what):
 	if not is_node_ready() or game.mode != "meditation":return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		leave()
+		if not game.lotus.opened:leave()
 	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		if scene=="playing":
 			select("pause")
@@ -180,12 +184,11 @@ func select(id):
 			stop_voice()
 			save_preferences()
 		"mute":
-			game.mute = not game.mute
-			game.ui.muted = game.mute
-			AudioServer.set_bus_mute(0,game.mute)
-			game.prefs.set_value("play","mute",game.mute)
-			game.prefs.save(game.PATH)
+			game.toggle_mute()
 			stop_voice()
+		"piano":
+			game.lotus.restore()
+			preview = true
 		"preview":
 			preview = not preview
 			stop_voice()
@@ -263,6 +266,7 @@ func render():
 	ui.button("leave",words("退出冥想","Exit"),34,27,130,52,false,19)
 	ui.button("mute",words("开启声音","Unmute") if game.mute else words("全局静音","Mute all"),ui.width-176,27,140,52,false,18)
 	if scene in ["setup","adjust"]:
+		ui.button("lotus",words("音乐","Music"),ui.width-442,27,118,52,false,18)
 		ui.button("language",words("English","中文"),ui.width-309,27,118,52,false,18)
 		if show_help:
 			help_page()
@@ -312,7 +316,14 @@ func setup():
 		var name_label = ui.text(NAMES[lang][i],a,y+131,140,42,19,"172644" if ambience==i else "fff9ed",true)
 		name_label.remove_theme_color_override("font_shadow_color")
 	mixer(0,words("环境声","Ambience"),x,y+197)
-	mixer(1,words("月光钢琴","Piano"),x,y+250)
+	if game.lotus.selected < 0:
+		mixer(1,words("月光钢琴","Piano"),x,y+250)
+	else:
+		var title = game.lotus.title()
+		if game.lotus.paused:title += words(" · 已暂停"," · Paused")
+		ui.text(title,x,y+250,308,53,19,ui.GOLD)
+		ui.button("lotus",words("切换音乐","Music"),x+318,y+252,130,49,false,18)
+		ui.button("piano",words("换回钢琴","Use piano"),x+462,y+252,134,49,false,18)
 	ui.panel(x,y+309,596,1,"dce8ff55","00000000",0)
 	ui.text(words("引导词","Guidance"),x,y+323,92,53,19,ui.GOLD)
 	for i in 4:
@@ -373,7 +384,10 @@ func session():
 	var done = scene=="done"
 	var paused = scene=="paused"
 	var name_ = NAMES[lang][ambience] if ambience!=3 and volume[0]>0 else ""
-	if volume[1]>0:
+	if game.lotus.selected >= 0:
+		if not game.lotus.paused and game.lotus.volume > 0:
+			name_ += ("  ·  " if name_!="" else "") + game.lotus.title()
+	elif volume[1]>0:
 		name_ += ("  ·  " if name_!="" else "") + words("月光钢琴","Piano")
 	if game.mute or name_=="":name_ = words("静谧","Quiet")
 	if done:name_ = words("窗边小憩","A moment of rest")

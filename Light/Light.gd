@@ -9,6 +9,7 @@ var girl=Hero.new()
 var valley=Valley.new()
 var ui=Screen.new()
 var meditation=preload("res://Meditation.gd").new()
+var lotus=preload("res://Lotus.gd").new()
 var trip=preload("res://FieldTrip.gd").new()
 var cam=Camera3D.new()
 var prefs=ConfigFile.new()
@@ -81,6 +82,7 @@ func _ready():
 	AudioServer.set_bus_mute(0,mute)
 	ui.muted=mute
 	add_child(meditation)
+	add_child(lotus)
 	started=true
 	opening()
 	if OS.get_cmdline_user_args().has("--review"):review()
@@ -148,7 +150,19 @@ func dialogue():
 		5:ui.dialogue("小满","窗上的倒影……你抬头的时候，我也抬起了头。\n也许，我就是那个累了很久的你。",["听她说下去"],"",1)
 		6:ui.dialogue("小满","你说，累了就让纸空着。今天没做完的事，你也可以先放一放。" if reply==0 else "原来你也有这样的日子。那就轮到我了。今天，换我陪着你。",["一起去外面透口气"],"",1)
 
+func toggle_mute():
+	mute=not mute
+	AudioServer.set_bus_mute(0,mute)
+	ui.muted=mute
+	if is_instance_valid(ui.weather):ui.weather.text="开声音" if mute else "静音"
+	prefs.set_value("play","mute",mute)
+	prefs.save(PATH)
+
 func action(id):
+	if lotus.opened:return
+	if id=="lotus":
+		lotus.open()
+		return
 	if mode=="walk" or (mode=="title" and id=="yard"):
 		if trip.handle(id):return
 	if mode=="meditation":
@@ -176,12 +190,7 @@ func action(id):
 		"quit":
 			for a in [music,birds,rain,chime]:a.stop()
 			get_tree().quit()
-		"audio":
-			mute=not mute
-			AudioServer.set_bus_mute(0,mute)
-			ui.muted=mute
-			ui.weather.text="静音" if mute else "音乐"
-			prefs.set_value("play","mute",mute);prefs.save(PATH)
+		"audio":toggle_mute()
 		"start","replay":
 			mode="story";step=0;scene_time=0
 			if id=="start" and saved:
@@ -229,6 +238,7 @@ func action(id):
 			ui.update_goal(got,indoors)
 
 func _unhandled_input(e):
+	if lotus.opened:return
 	if mode=="walk" and trip.panel!="":
 		if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_M]:action("close")
 		return
@@ -265,6 +275,9 @@ func _unhandled_input(e):
 	if e is InputEventMouseMotion and e.button_mask&MOUSE_BUTTON_MASK_LEFT:drag(-1,e.position,e.relative)
 
 func _input(e):
+	if lotus.opened:
+		lotus.handle_key(e)
+		return
 	if mode!="walk":return
 	if e is InputEventScreenTouch and not e.pressed:touch(e.index,e.position,false)
 	if e is InputEventMouseButton and e.button_index==1 and not e.pressed:touch(-1,e.position,false)
@@ -412,6 +425,7 @@ func _process(delta):
 	simulate(delta if mode=="meditation" else minf(delta,.05))
 
 func simulate(dt):
+	if lotus.opened:return
 	if mode=="meditation":
 		meditation.tick(dt)
 		return
@@ -423,9 +437,6 @@ func simulate(dt):
 	var prev=warmth
 	warmth=move_toward(warmth,target,dt*.45)
 	if prev!=warmth:valley.set_day(warmth)
-	rain.volume_db=-5-55*warmth
-	birds.volume_db=-45+39*warmth
-	music.volume_db=-10+warmth*2
 	if mode=="story":
 		lift=move_toward(lift,1. if step>=4 else 0.,dt*.95)
 	elif mode=="rise":
@@ -501,6 +512,17 @@ func review():
 	action("reset_face")
 	action("save_face")
 	forward_time(72);await shot("title")
+	action("lotus")
+	for i in lotus.SONGS.size():
+		lotus.action(str(i))
+		lotus.seek(20.)
+		await shot("lotus%d"%i)
+		if lotus.selected!=i or not lotus.player.playing or lotus.player.get_playback_position()<19.:
+			get_tree().quit(11)
+			return
+	lotus.action("original")
+	lotus.action("close")
+	print("CHECK bundled music passed")
 	if prefs.has_section("meditation"):prefs.erase_section("meditation")
 	action("meditate")
 	action("sound0")

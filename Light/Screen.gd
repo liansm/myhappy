@@ -137,14 +137,15 @@ func sparkle(x,y,r):
 
 func header(home=true):
 	if home:button("home","返回标题",34,29,132,51,false,18)
-	weather=button("audio","静音" if muted else "音乐",width-148,29,112,51,false,18)
+	button("lotus","音乐",width-243,29,102,51,false,19)
+	weather=button("audio","开声音" if muted else "静音",width-129,29,93,51,false,18)
 
 func opening():
 	clear()
 	fade(true,"081333f8",.616)
 	fade(false,"070e2880",.27)
 	header(false)
-	button("meditate","窗边冥想",width-314,29,151,51,false,19)
+	button("meditate","窗边冥想",width-406,29,151,51,false,19)
 	var cx=width*.231
 	var cy=height*.426
 	text("点亮",cx-218,cy-166,436,156,146,WHITE,true,brush)
@@ -184,7 +185,7 @@ func dialogue(name_,line,choices,object_name="",mode=0):
 func roam(got):
 	clear()
 	header()
-	button("meditate","窗边冥想",width-314,29,151,51,false,19)
+	button("meditate","窗边冥想",width-406,29,151,51,false,19)
 	task=panel((width-418)/2,27,418,58,"132441cc","fff2d244",30)
 	goal=text("",(width-418)/2,27,418,58,20,GOLD,true)
 	stick=panel(66,height-227,158,158,"17264268","fffcf29c",79)
