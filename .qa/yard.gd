@@ -27,7 +27,7 @@ func enter():
 	g.forward_time(50)
 
 func test():
-	preload("fixture.gd").reset("user://fields_check.ini")
+	preload("fixture.gd").player("user://fields_check.ini")
 	await enter()
 	await g.shot("field_title")
 	g.action("yard")

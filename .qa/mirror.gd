@@ -49,7 +49,7 @@ func test():
 	var before=ConfigFile.new()
 	before.set_value("play","lit",true)
 	before.set_value("play","mute",true)
-	preload("fixture.gd").reset(path,before)
+	preload("fixture.gd").player(path,before)
 	await enter()
 	await game.shot("mirror_title")
 	click("角色捏脸")

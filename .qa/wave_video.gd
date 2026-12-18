@@ -9,7 +9,7 @@ var wide_fov: float
 func _initialize():
 	game = load("res://Light.tscn").instantiate()
 	game.PATH = "user://wave_capture.ini"
-	preload("fixture.gd").reset(game.PATH)
+	preload("fixture.gd").player(game.PATH)
 	root.add_child.call_deferred(game)
 
 func _process(_dt):

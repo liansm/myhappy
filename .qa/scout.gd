@@ -5,7 +5,7 @@ func show():
 	var before=Time.get_ticks_msec()
 	g=load("res://Light.tscn").instantiate()
 	g.PATH="user://scout.ini"
-	preload("fixture.gd").reset(g.PATH)
+	preload("fixture.gd").player(g.PATH)
 	root.add_child(g)
 	g.debug_shots=true
 	print("started in ms ",Time.get_ticks_msec()-before)

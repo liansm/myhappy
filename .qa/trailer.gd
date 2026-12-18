@@ -4,6 +4,7 @@ var frame=0
 func _initialize():
 	scene=load("res://Light.tscn").instantiate()
 	scene.PATH="user://trailer.ini"
+	preload("fixture.gd").player(scene.PATH)
 	root.add_child.call_deferred(scene)
 func _process(delta):
 	if scene==null or not scene.started:return false

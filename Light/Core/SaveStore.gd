@@ -4,7 +4,9 @@ extends RefCounted
 const OLD_PLANTS = ["plant_sunflower", "plant_bluebell", "plant_pumpkin"]
 const OLD_HOMES = ["xingtao", "qinghe", "ziteng"]
 const OLD_PLOTS = ["plot_01", "plot_02", "plot_03"]
-const VERSION = 1
+const Profile = preload("res://Core/CharacterProfile.gd")
+const PROGRESS_VERSION = 2
+const SETTINGS_VERSION = 1
 
 var progress: Dictionary
 var settings: Dictionary
@@ -58,11 +60,11 @@ func _progress_from(old: ConfigFile) -> Dictionary:
 		var key = "slot%d" % i
 		if old.has_section_key("appearance", key):
 			appearance[key] = old.get_value("appearance", key)
-	return {"save_version": VERSION, "story": {"lit": old.get_value("play", "lit", false)},
+	return {"save_version": PROGRESS_VERSION, "character": {}, "story": {"lit": old.get_value("play", "lit", false)},
 		"appearance": appearance, "garden": garden}
 
 func _settings_from(old: ConfigFile) -> Dictionary:
-	var result = {"save_version": VERSION, "mute": old.get_value("play", "mute", false),
+	var result = {"save_version": SETTINGS_VERSION, "mute": old.get_value("play", "mute", false),
 		"music": {}, "meditation": {}}
 	for section in ["music", "meditation"]:
 		if old.has_section(section):
@@ -83,7 +85,12 @@ func _load(kind: String, initial: Dictionary) -> Dictionary:
 		var record = parser.data
 		if not record is Dictionary:
 			continue
-		if record.has("save_version") and record.save_version != VERSION:
+		# Upgrade v0.7 in memory. The original remains available until a successful save.
+		var version = PROGRESS_VERSION if kind == "progress" else SETTINGS_VERSION
+		if kind == "progress" and record.get("save_version") == 1:
+			record.save_version = PROGRESS_VERSION
+			record.character = {}
+		if record.has("save_version") and record.save_version != version:
 			break # Don't roll a newer save back to an older backup.
 		if not _valid(kind, record):
 			continue
@@ -102,7 +109,7 @@ func _load(kind: String, initial: Dictionary) -> Dictionary:
 	return initial
 
 func _valid(kind: String, record: Dictionary) -> bool:
-	if record.get("save_version") != VERSION:
+	if record.get("save_version") != (PROGRESS_VERSION if kind == "progress" else SETTINGS_VERSION):
 		return false
 	if kind == "settings":
 		if not (record.get("music") is Dictionary and record.get("meditation") is Dictionary and record.get("mute") is bool):
@@ -113,6 +120,8 @@ func _valid(kind: String, record: Dictionary) -> bool:
 			if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
 				return false
 		return true
+	if not Profile.valid(record.get("character")):
+		return false
 	var garden = record.get("garden")
 	if not (record.get("story") is Dictionary and record.story.get("lit") is bool and record.get("appearance") is Dictionary):
 		return false
@@ -130,6 +139,26 @@ func _valid(kind: String, record: Dictionary) -> bool:
 		if not (crop is Dictionary and crop.get("id") is String and typeof(crop.get("planted_at")) in [TYPE_FLOAT, TYPE_INT]):
 			return false
 	return true
+
+func has_legacy_progress() -> bool:
+	var garden = progress.garden
+	return progress.story.lit or progress.appearance.size() > 1 or garden.started_at > 0 \
+		or not garden.plants.is_empty() or not garden.lamps.is_empty()
+
+# Commit identity and all three looks together. Garden state stays shared with the live scene.
+func save_character(label: String, selected: int, outfit: int, looks: Array) -> Error:
+	if not Profile.name_error(label).is_empty() or selected < 0 or selected >= Profile.AVATARS.size() \
+		or outfit < 0 or outfit >= Profile.OUTFITS.size() or looks.size() != Profile.AVATARS.size():
+		return ERR_INVALID_DATA
+	var next = progress.duplicate()
+	next.character = Profile.create(progress.character, label, selected, outfit)
+	next.appearance = {"active": selected}
+	for i in looks.size():
+		next.appearance["slot%d" % i] = looks[i].duplicate()
+	var error = _write("progress", next)
+	if error == OK:
+		progress = next
+	return error
 
 func save_progress() -> Error:
 	return _write("progress", progress)

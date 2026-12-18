@@ -5,7 +5,7 @@ var frame = 0
 func _initialize():
 	game = load("res://Light.tscn").instantiate()
 	game.PATH="user://window_capture.ini"
-	preload("fixture.gd").reset(game.PATH)
+	preload("fixture.gd").player(game.PATH)
 	root.add_child.call_deferred(game)
 
 func _process(_dt):

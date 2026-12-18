@@ -5,7 +5,7 @@ func _initialize():call_deferred("run_test")
 func run_test():
 	g=load("res://Light.tscn").instantiate()
 	g.PATH="user://field_routes.ini"
-	preload("fixture.gd").reset(g.PATH)
+	preload("fixture.gd").player(g.PATH)
 	root.add_child(g)
 	g.debug_shots=true
 	g.action("yard")

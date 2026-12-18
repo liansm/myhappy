@@ -12,7 +12,7 @@ func check(ok,label):
 func run():
 	var g=load("res://Light.tscn").instantiate()
 	g.PATH="user://rig_test.ini"
-	Fixture.reset(g.PATH)
+	Fixture.player(g.PATH)
 	root.add_child(g)
 	g.debug_shots=true
 	var hero=g.girl

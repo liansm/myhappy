@@ -13,7 +13,7 @@ func check(condition, label):
 func test():
 	var game = load("res://Light.tscn").instantiate()
 	game.PATH = "user://layout_test.ini"
-	preload("fixture.gd").reset(game.PATH)
+	preload("fixture.gd").player(game.PATH)
 	var world = game.get_node("World")
 	var home = world.get_node("Homes/xingtao")
 	var shift = Vector3(-3, 0, -2)

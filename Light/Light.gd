@@ -18,6 +18,10 @@ var cam=Camera3D.new()
 const SaveStore = preload("res://Core/SaveStore.gd")
 const Dialogue = preload("res://Data/dialogues.json")
 var prefs=SaveStore.new()
+const Profile=preload("res://Core/CharacterProfile.gd")
+var creator=preload("res://Gameplay/CharacterCreator.gd").new()
+var nickname: String:
+	get: return prefs.progress.character.get("name","")
 var music
 var rain
 var birds
@@ -79,7 +83,8 @@ func _ready():
 	valley.village.restore(prefs.progress.garden)
 	valley.village.changed.connect(save_progress)
 	add_child(trip)
-	girl.name="Xiaoman"
+	add_child(creator)
+	girl.name="Player"
 	add_child(girl)
 	add_child(cam)
 	cam.near=.035
@@ -116,6 +121,8 @@ func sound(stream,db,loop=true):
 	return a
 
 func opening():
+	creator.stage=""
+	get_tree().quit_on_go_back=true
 	girl.play_gesture("")
 	quality_menu=false
 	trip.reset()
@@ -129,6 +136,7 @@ func opening():
 	girl.position=HOME
 	girl.rotation=Vector3.ZERO
 	girl.apply_look(looks[active_look])
+	girl.apply_outfit(Profile.outfit_index(prefs.progress.character))
 	girl.pose(.054,0,0,0,0)
 	valley.set_day(0)
 	for b in valley.blooms:b.visible=false
@@ -151,10 +159,11 @@ func refresh():
 		"meditation":meditation.render()
 		"title":
 			if quality_menu:ui.quality_panel(valley.Presets.data,valley.quality_id)
-			else:ui.opening(valley.quality.name)
+			else:ui.opening(valley.quality.name,nickname,prefs.has_legacy_progress())
 			if not prefs.locked.is_empty() or not prefs.failed.is_empty():
 				ui.text("保存失败，请重试",ui.width-490,ui.height-86,320,51,19,ui.GOLD,true)
-		"edit":ui.mirror(drafts[selected],selected,tab_index,lit_preview,drafts!=looks or selected!=active_look)
+		"create":creator.view.render(ui,creator)
+		"edit":ui.mirror(drafts[selected],selected,tab_index,lit_preview,drafts!=looks or selected!=active_look,nickname,creator.stage=="face")
 		"story":dialogue()
 		"rise":ui.clear()
 		"walk":
@@ -162,11 +171,11 @@ func refresh():
 			ui.update_goal(got,indoors)
 			ui.note("")
 			trip.attach()
-		"end":ui.ending()
+		"end":ui.ending(nickname)
 
 func dialogue():
 	var scene=Dialogue.data[step]
-	ui.dialogue(scene.speaker,scene.lines[mini(reply,scene.lines.size()-1)],scene.choices,scene.action,1)
+	ui.dialogue(nickname if scene.speaker=="player" else scene.speaker,scene.lines[mini(reply,scene.lines.size()-1)],scene.choices,scene.action,1)
 
 func save_progress():
 	if prefs.save_progress()!=OK:
@@ -194,6 +203,13 @@ func action(id):
 			quality_menu=false
 			refresh()
 		return
+	if mode=="create":
+		creator.handle(id)
+		return
+	if mode=="title" and id in ["start","yard","edit","replay","profile"]:
+		if nickname.is_empty() or id=="profile":
+			creator.begin("yard" if id=="yard" else ("start" if nickname.is_empty() else "profile"))
+			return
 	if id=="lotus":
 		lotus.open()
 		return
@@ -218,6 +234,7 @@ func action(id):
 			if mode in ["title","walk"]:meditation.enter()
 		"edit":
 			mode="edit"
+			get_tree().quit_on_go_back=false
 			drafts=looks.duplicate(true)
 			selected=active_look
 			tab_index=0
@@ -279,11 +296,27 @@ func action(id):
 			ui.auto_walk=auto_go
 			ui.update_goal(got,indoors)
 
+func _notification(what):
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and not lotus.opened:
+		if not creator.stage.is_empty():creator.back()
+		elif mode=="edit":opening()
+
 func _unhandled_input(e):
 	if quality_menu:
 		if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:action("quality")
 		return
 	if lotus.opened:return
+	if mode=="create" or mode=="edit":
+		if e is InputEventKey and e.pressed and not e.echo:
+			if e.keycode==KEY_ESCAPE:
+				if creator.stage.is_empty():opening()
+				else:creator.back()
+			elif e.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+				if mode=="edit":action("save_face")
+				elif creator.stage=="pick":action("customize")
+				elif creator.stage=="name":action("check_name")
+				elif creator.stage=="confirm":action("confirm_character")
+		return
 	if mode=="walk" and trip.panel!="":
 		if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_M]:action("close")
 		return
@@ -449,10 +482,10 @@ func moving(dt):
 	if indoors and not valley.in_house(girl.position):
 		indoors=false
 		valley.village.visit()
-		note("小满  ·  原来雨后的风，是青草的味道。")
+		note(nickname+"  ·  原来雨后的风，是青草的味道。")
 	elif not indoors and valley.in_house(girl.position):
 		indoor_reset()
-		note("小满  ·  回来啦。窗边的位子还在。")
+		note(nickname+"  ·  回来啦。窗边的位子还在。")
 	ui.auto_walk=auto_go
 	ui.update_goal(got,indoors)
 	trip.update(dt)
@@ -480,7 +513,14 @@ func compose(snap=false):
 	var hero=girl.position
 	var focus=hero+Vector3(0,.96,0)
 	cam.h_offset=0.0
-	if mode=="edit":
+	if mode=="create":
+		var close=creator.stage=="name"
+		var distance=1.95 if close else 3.22
+		aim=hero+Vector3(0,1.32 if close else .87,0)
+		pos=aim+Vector3(0,.21,distance)
+		fov=40. if close else 44.
+		cam.h_offset=(ui.width*.5-ui.mirror_x)*2.*distance*tan(deg_to_rad(fov*.5))/ui.height
+	elif mode=="edit":
 		# Keep the face front-on and shift the lens to leave room for the tools.
 		pos=hero+Vector3(0,1.18,1.73)
 		aim=hero+Vector3(0,1.15,.04)
@@ -521,7 +561,7 @@ func compose(snap=false):
 	var dest=cam.global_transform.looking_at(aim,Vector3.UP)
 	cam.quaternion=cam.quaternion.slerp(dest.basis.get_rotation_quaternion(),a).normalized()
 	cam.fov=lerpf(cam.fov,fov,a)
-	valley.inside.visible=indoors or cam.position.z< -3.29 or abs(cam.position.x)>4.68 or cam.position.z>4.4
+	valley.inside.visible=mode!="create" and (indoors or cam.position.z< -3.29 or abs(cam.position.x)>4.68 or cam.position.z>4.4)
 	if is_instance_valid(ui.tea_mark):
 		var point=girl.spark.global_position if step==4 else Vector3(-1.68,.82,-1.962)
 		ui.tea_mark.position=cam.unproject_position(point)+Vector2(-178,-45)
@@ -536,6 +576,10 @@ func simulate(dt):
 		meditation.tick(dt)
 		return
 	total+=dt;scene_time+=dt
+	if mode=="create":
+		creator.pose(dt)
+		compose(true)
+		return
 	if mode=="edit":
 		pose_for_mirror(dt)
 		compose(true)
@@ -598,6 +642,19 @@ func forward_time(frames):
 func review():
 	debug_shots=true
 	saved=false;opening()
+	if nickname.is_empty():
+		action("start")
+		if creator.stage=="pick":
+			action("customize")
+			action("save_face")
+		creator.view.set_name_text(creator,"小雨")
+		action("check_name")
+		action("confirm_character")
+		if nickname!="小雨" or mode!="story":
+			get_tree().quit(14)
+			return
+		opening()
+	print("CHECK local profile ",nickname)
 	action("edit")
 	action("slot1")
 	action("reset_face")
@@ -745,29 +802,28 @@ func adjust_face(key,value):
 	if mode!="edit":return
 	drafts[selected][key]=value
 	girl.apply_look(drafts[selected])
-	ui.edit_status.text="未保存" if drafts!=looks or selected!=active_look else "小满"
+	if creator.stage.is_empty():ui.edit_status.text="未保存" if drafts!=looks or selected!=active_look else nickname
 
 func editor_action(id):
 	match id:
 		"cancel_face":
-			opening()
+			if creator.stage=="face":creator.back()
+			else:opening()
 			return
 		"save_face":
-			var previous=prefs.progress.appearance
-			prefs.progress.appearance={"active":selected}
-			for i in 3:prefs.progress.appearance["slot"+str(i)]=drafts[i].duplicate()
-			if prefs.save_progress()!=OK:
-				ui.edit_status.text="保存失败，请重试"
-				prefs.progress.appearance=previous
+			if creator.stage=="face":
+				creator.show_stage("name")
 				return
-			active_look=selected
-			looks=drafts.duplicate(true)
+			if prefs.save_character(nickname,selected,girl.outfit,drafts)!=OK:
+				ui.edit_status.text="保存失败，请重试"
+				return
+			load_looks()
 			opening()
 			return
 		"expression":lit_preview=not lit_preview
 		"front":turning=0.
 		"random_face":drafts[selected]=Look.randomize_look(drafts[selected])
-		"reset_face":drafts[selected]=Look.read({})
+		"reset_face":drafts[selected]=Look.read(Look.SEEDS[selected] if creator.stage=="face" else {})
 		_:
 			var key=id.left(-1)
 			var idx=int(id.right(1))

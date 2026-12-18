@@ -30,7 +30,7 @@ func click(pos, end=Vector2.ZERO):
 func test():
 	g=load("res://Light.tscn").instantiate()
 	g.PATH="user://song_test.ini"
-	preload("fixture.gd").reset(g.PATH)
+	preload("fixture.gd").player(g.PATH)
 	root.add_child(g)
 	g.debug_shots=true
 	g.forward_time(22)

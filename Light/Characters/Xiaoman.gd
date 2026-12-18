@@ -47,6 +47,9 @@ var clock=0.0
 var lean=0.0
 var movement=0.0
 var initialized=false
+var outfit = 0
+var scarf
+var satchel
 var rig=preload("res://Characters/HumanoidRig.gd").new()
 const WAVE_SECONDS=2.4
 const NOD_SECONDS=1.1
@@ -59,6 +62,7 @@ func _ready():
 	chest=joint(hips,Vector3.ZERO,"Spine")
 	head=joint(chest,Vector3(0,.641,.012),"Head")
 	build_costume()
+	build_accessories()
 	build_head()
 	for side in [-1,1]:limbs(side)
 	spark=joint(chest,Vector3(0,.215,.36),"WishingStar")
@@ -96,6 +100,36 @@ func build_costume():
 	ball(chest,Vector3(0,.352,.168),Vector3(.036,.038,.024),DARK)
 	star(chest,Vector3(0,.352,.195),.028,"*ffe194")
 	for i in 3:ball(chest,Vector3(0,.036+i*.074,.146-i*.012),Vector3(.014,.014,.006),GOLD,12)
+
+# Reuse the clothing surfaces on the skinned body, including the seated skirt.
+const FABRICS = [WHITE, KNIT, BLUE, "536eb6", "405396", "43569c", "673e3d", "83584c"]
+const PALETTES = [
+	FABRICS,
+	["9ac7b0", "6da790", "f8d795", "fbe2a5", "2f6861", "346b64", "623e30", "94694e"],
+	["d16a73", "ab4b60", "ffdcb8", "ffe7c3", "633554", "703a56", "523441", "95516a"]
+]
+
+func build_accessories():
+	scarf=joint(chest,Vector3.ZERO,"Scarf")
+	form(scarf,Vector3.ZERO,[[.353,.134,.15,.016],[.38,.148,.168,.019],[.442,.126,.145,.006],[.463,.085,.10,.0]],"ffe1a3",40)
+	for i in 2:
+		var end=box(scarf,Vector3(.066+i*.034,.257+i*.03,.172),Vector3(.066,.235,.028),"f0b66c" if i==0 else "ffdb91")
+		end.rotation.z=.19+i*.19
+	satchel=joint(chest,Vector3.ZERO,"Satchel")
+	stem(satchel,Vector3(-.144,.382,.062),Vector3(-.064,.302,.185),.013,"854052")
+	stem(satchel,Vector3(-.064,.302,.185),Vector3(.143,.046,.157),.013,"854052")
+	ball(satchel,Vector3(.128,.035,.164),Vector3(.102,.087,.045),"854052",24)
+	ball(satchel,Vector3(.128,.069,.191),Vector3(.097,.056,.025),"b35855",24)
+	star(satchel,Vector3(.128,.058,.215),.029,"*ffdc91")
+	for item in [scarf,satchel]:batch(item)
+	apply_outfit(0)
+
+func apply_outfit(index: int):
+	outfit = index
+	for i in FABRICS.size():
+		mat(FABRICS[i]).albedo_color = Color(PALETTES[index][i])
+	scarf.visible = index == 1
+	satchel.visible = index == 2
 
 func limbs(s):
 	var upper=joint(hips,Vector3(.094*s,0,0),"Thigh")

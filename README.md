@@ -1,14 +1,18 @@
 # 点亮 Light
 
-**点亮**　用 Godot 4.8 制作的 3D 陪伴游戏。陪小满躲一场雨，点亮她手里的星星，再一起走进原野。标题页可调整脸型、五官和发型，支持白发和三个本地造型位。
+**点亮**　用 Godot 4.8 制作的 3D 生活模拟 Demo。选择一个形象，试穿衣服、捏脸，写下自己的名字。在雨中的书店翻开手记，点亮掌心的纸星星，走进风铃原野。
+
+![选择形象和服装](Media/Screenshots/Character.png)
+
+首次点「创建角色」可从序章开始，也可选「创建并直达小院」。已有旧进度的玩家可沿用原造型，取名后继续。再次打开时自动读取本地角色，点标题页的名字可修改名字或换装。每个本地存档有一个角色和三个造型位。详见[角色创建与存档](docs/试玩说明.md#创建角色)。本地演示为 `Media/Videos/Character.mp4`。
 
 标题页「画质」提供流畅、标准、高清、极致四档。旧版的造型、故事、花圃与院灯进度会自动转换为本地 JSON，保留原始 INI。转换完成后，新进度只写入 JSON。
 
 [画质设置](Media/Screenshots/Quality.png) · [村庄布局预览](Media/Screenshots/Layout.png) · [编辑与迁移说明](docs/场景编辑与迁移.md)
 
-进入小院，在原地按 G 或点「挥手」，小满会转向镜头，笑着挥手。给星愿树浇水或第一次点亮邻居家的院灯时，她会点头回应。工作区内可播放 `Media/Videos/Wave.mp4`。
+进入小院，在原地按 G 或点「挥手」，角色会转向镜头，笑着挥手。给星愿树浇水或第一次点亮邻居家的院灯时，角色会点头回应。工作区内可播放 `Media/Videos/Wave.mp4`。
 
-![小满在小院挥手](Media/Screenshots/Wave.png)
+![在小院挥手](Media/Screenshots/Wave.png)
 
 自由漫游时，按空格或点右侧「跳跃」就能起跳。可以原地跳，也可以在小院里助跑，跃过矮木栏。工作区内的 `Media/Videos/Jump.mp4` 展示了跳跃动作。
 
@@ -16,7 +20,7 @@
 
 ![莲音播放器](Media/Screenshots/Lotus.png)
 
-从标题页选择「去小院 · 风铃原野」即可跳过序章。照顾星愿树，种向日葵、蓝铃花或小南瓜，穿过草坡为三位离线邻居点灯。植物生长和院灯状态保存在本机。M 打开地点图，E 互动，H 隐藏或恢复界面。工作区内的 `Media/Videos/Field.mp4` 是场景演示。
+已有档案时，从标题页选择「去小院 · 风铃原野」即可跳过序章。照顾星愿树，种向日葵、蓝铃花或小南瓜，穿过草坡为三位离线邻居点灯。植物生长和院灯状态保存在本机。M 打开地点图，E 互动，H 隐藏或恢复界面。工作区内的 `Media/Videos/Field.mp4` 是场景演示。
 
 ![风铃原野](Media/Screenshots/Meadow.png)
 
@@ -26,11 +30,13 @@
 
 ![窗边冥想](Media/Screenshots/Meditation.png)
 
-![小满的造型编辑界面](Media/Screenshots/WhiteHair.png)
+![造型编辑界面](Media/Screenshots/WhiteHair.png)
 
 用 Godot 4.8 标准版导入 [Light/project.godot](Light/project.godot)，按 F5 运行。打开 [Light.tscn](Light/Light.tscn) 的 World 节点，能预览和调整村庄、道路与小院。详见[场景编辑、存档与资源导出](docs/场景编辑与迁移.md)。另见[试玩说明](docs/试玩说明.md)。
 
 ## 工程与打包
+
+当前版本系列为 **0.8.x**，其中 `x` 是小版本号。日常提交和重复打包沿用当前版本。发布新功能、优化或修复时，按 `0.8.0 → 0.8.1 → 0.8.2` 递增最后一位。切换到 `0.9.0`、`1.0.0` 等新系列前，先与项目负责人确认。
 
 只维护一份 `Light/` 工程。版本号由 [project.godot](Light/project.godot) 管理，升级时沿用原目录。Windows 在仓库根目录执行 `.\tools\build.ps1` 可重新生成、检查模型并打包两个平台。环境配置和升级命令见[打包与版本管理](docs/场景编辑与迁移.md#打包与版本管理)。
 
@@ -38,7 +44,7 @@
 |---|---|
 | [Light/Assets](Light/Assets/) | 游戏使用的音频、字体、贴图、着色器和外部模型 |
 | [Light/Data](Light/Data/) | 花圃、剧情和画质配置。场景布局由 [Light.tscn](Light/Light.tscn) 管理 |
-| `Exports/` | 可重新生成的角色、环境模型和数据。小满模型在 `Characters/xiaoman.glb` |
+| `Exports/` | 可重新生成的角色、环境模型和数据。默认模型在 `Characters/xiaoman.glb` |
 | `Build/` | Windows 试玩包 `Windows/Light.exe` 和 Android 试玩包 `Android/Light.apk` |
 | [Media/Screenshots](Media/Screenshots/) | 项目截图。录像和试听分别在本地 `Media/Videos/` 和 `Media/Audio/` |
 | [tools](tools/) 和 [.qa](.qa/) | 资源制作、打包和回归测试 |

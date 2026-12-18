@@ -12,6 +12,9 @@ parser.add_argument("source", type=Path, help="Noto Sans SC variable TTF")
 args = parser.parse_args()
 output = root / "Assets" / "Fonts" / "noto.ttf"
 codepoints = set(TTFont(output).getBestCmap())
+# Names are entered at runtime. Keep CJK and alphanumerics even when absent from UI text.
+for start, stop in [(0x20,0x7f), (0x3400,0x4dc0), (0x4e00,0xa000)]:
+    codepoints.update(range(start, stop))
 for path in root.rglob("*"):
     if path.suffix in {".gd", ".json"}:
         codepoints.update(ord(c) for c in path.read_text(encoding="utf8") if ord(c) >= 32)

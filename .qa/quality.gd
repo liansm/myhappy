@@ -27,7 +27,7 @@ func click(text):
 	check(false,"missing button "+text)
 
 func test():
-	Fixture.reset(SLOT)
+	Fixture.player(SLOT)
 	await enter()
 	click("画质")
 	check(game.quality_menu,"open")
