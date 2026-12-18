@@ -2,7 +2,7 @@ import numpy as np, wave
 rng=np.random.default_rng(982)
 sr=24000
 def write(name,y):
- with wave.open('Light/'+name+'.wav','wb') as f:
+ with wave.open('Light/Assets/Audio/'+name+'.wav','wb') as f:
   f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr);f.writeframes(np.int16(np.clip(y,-1,1)*32000).tobytes())
 def tone(target,start,midi,length,gain):
  t=np.arange(int(sr*length))/sr

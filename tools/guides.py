@@ -10,7 +10,7 @@ import sherpa_onnx as so
 from pathlib import Path
 
 base = Path('.engine/audio')
-lines = [json.loads(a) for a in re.findall(r'^\s*(\[".*?\])', Path("Light/Guidance.gd").read_text(encoding="utf8"),re.M)]
+lines = [json.loads(a) for a in re.findall(r'^\s*(\[".*?\])', Path("Light/Audio/Guidance.gd").read_text(encoding="utf8"),re.M)]
 assert len(lines) == 36
 
 

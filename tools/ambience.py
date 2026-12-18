@@ -19,7 +19,7 @@ def put(track, x, start, pan):
 def save(name, track):
     track -= track.mean(axis=1, keepdims=True)
     track = 0.83 * np.tanh(track * (0.101 / track.std()))
-    path = Path("Light") / (name + ".ogg")
+    path = Path("Light/Assets/Audio") / (name + ".ogg")
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y",
                     "-f", "f32le", "-ar", str(sr), "-ac", "2", "-i", "-",
                     "-c:a", "libvorbis", "-q:a", "4", str(path)],

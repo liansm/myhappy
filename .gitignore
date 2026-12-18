@@ -21,9 +21,9 @@ export_credentials.cfg
 .qa/*.png
 .qa/*.log
 
-# Local distributions, recordings and the generated offline web bundle
-/Build/*
-!/Build/*.md
-!/Build/*.png
-!/Build/Xiaoman.glb
+# Build outputs, generated exchange files and local recordings
+/Build/
+/Exports/
+/Media/Videos/
+/Media/Audio/
 /微光.html

@@ -12,7 +12,7 @@ import soundfile as sf
 from scipy import signal, ndimage
 
 ROOT = Path(".engine/audio")
-DEST = Path("Light")
+DEST = Path("Light/Assets/Audio")
 RATE = 44100
 
 
@@ -81,7 +81,7 @@ def ambience(name, sound_id, offset, length):
 
 
 def speech():
-    dst = DEST / "voices"
+    dst = DEST / "Voices"
     dst.mkdir(exist_ok=True)
     files = sorted((ROOT / "speech").glob("*.wav"))
     assert len(files) == 144

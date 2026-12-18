@@ -5,7 +5,7 @@ func _initialize():call_deferred("run_test")
 func run_test():
 	g=load("res://Light.tscn").instantiate()
 	g.PATH="user://field_routes.ini"
-	ConfigFile.new().save(g.PATH)
+	preload("fixture.gd").reset(g.PATH)
 	root.add_child(g)
 	g.debug_shots=true
 	g.action("yard")
@@ -25,4 +25,4 @@ func run_test():
 				print("FAIL ",start," -> ",end," at ",g.girl.position, " steps ",steps)
 				errors+=1
 	print("49 routes, ",errors," errors")
-	quit(errors)
+	await preload("fixture.gd").finish(self,errors)

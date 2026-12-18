@@ -1,18 +1,23 @@
 extends Node3D
-const Hero=preload("res://Xiaoman.gd")
-const Valley=preload("res://Valley.gd")
-const Look=preload("res://Look.gd")
-const Screen=preload("res://Screen.gd")
+const Hero=preload("res://Characters/Xiaoman.gd")
+const Valley=preload("res://World/Valley.gd")
+const Look=preload("res://Characters/Look.gd")
+const Screen=preload("res://UI/Screen.gd")
 const HOME=Vector3(-1.0,0,-2.10)
+const GRAVITY=17.0
+const JUMP_SPEED=5.8
+const LAND_TIME=.21
 var PATH="user://Light.ini" if not OS.get_cmdline_user_args().has("--review") else "user://qa.ini"
 var girl=Hero.new()
 var valley=Valley.new()
 var ui=Screen.new()
-var meditation=preload("res://Meditation.gd").new()
-var lotus=preload("res://Lotus.gd").new()
-var trip=preload("res://FieldTrip.gd").new()
+var meditation=preload("res://Audio/Meditation.gd").new()
+var lotus=preload("res://Audio/Lotus.gd").new()
+var trip=preload("res://Gameplay/FieldTrip.gd").new()
 var cam=Camera3D.new()
-var prefs=ConfigFile.new()
+const SaveStore = preload("res://Core/SaveStore.gd")
+const Dialogue = preload("res://Data/dialogues.json")
+var prefs=SaveStore.new()
 var music
 var rain
 var birds
@@ -28,6 +33,11 @@ var scene_time=0.0
 var total=0.0
 var footspeed=0.0
 var velocity=Vector3.ZERO
+var airborne=false
+var vertical_speed=0.
+var jump_height=0.
+var flight_time=0.
+var landing_left=0.
 var yaw=0.0
 var tilt=.19
 var zoom=3.9
@@ -53,14 +63,21 @@ var selected=0
 var tab_index=0
 var turning=0.
 var lit_preview=true
+var quality_menu=false
 
 func _ready():
-	prefs.load(PATH)
+	if PATH.is_empty() or OS.get_cmdline_user_args().has("--model"):
+		prefs.defaults()
+	else:
+		prefs.open(PATH)
 	load_looks()
-	saved=prefs.get_value("play","lit",false)
-	mute=prefs.get_value("play","mute",false)
+	saved=prefs.progress.story.lit
+	mute=prefs.settings.mute
+	valley.set_quality(prefs.settings.get("quality",""))
+	valley.layout=$World.snapshot()
 	add_child(valley)
-	valley.village.restore(prefs,PATH)
+	valley.village.restore(prefs.progress.garden)
+	valley.village.changed.connect(save_progress)
 	add_child(trip)
 	girl.name="Xiaoman"
 	add_child(girl)
@@ -75,10 +92,10 @@ func _ready():
 	ui.tuned.connect(adjust_face)
 	ui.turned.connect(func(dx):turning=wrapf(turning+dx*.0085,-PI,PI))
 	get_viewport().size_changed.connect(refresh)
-	music=sound(preload("res://music.wav"),-9)
-	rain=sound(preload("res://rain.wav"),-6)
-	birds=sound(preload("res://birds.wav"),-30)
-	chime=sound(preload("res://chime.wav"),-9,false)
+	music=sound(preload("res://Assets/Audio/music.wav"),-9)
+	rain=sound(preload("res://Assets/Audio/rain.wav"),-6)
+	birds=sound(preload("res://Assets/Audio/birds.wav"),-30)
+	chime=sound(preload("res://Assets/Audio/chime.wav"),-9,false)
 	AudioServer.set_bus_mute(0,mute)
 	ui.muted=mute
 	add_child(meditation)
@@ -95,11 +112,14 @@ func sound(stream,db,loop=true):
 	if loop:stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
 	if loop:stream.loop_end=int(stream.get_length()*stream.mix_rate)
 	add_child(a)
-	if loop and not OS.get_cmdline_user_args().has("--model"):a.play()
+	if loop and not PATH.is_empty() and not OS.get_cmdline_user_args().has("--model"):a.play()
 	return a
 
 func opening():
+	girl.play_gesture("")
+	quality_menu=false
 	trip.reset()
+	reset_jump()
 	if started:valley.meadow.follow(HOME)
 	if tea_tween:tea_tween.kill()
 	mode="title";step=0;scene_time=0;reply=0
@@ -129,7 +149,11 @@ func refresh():
 	ui.auto_walk=auto_go
 	match mode:
 		"meditation":meditation.render()
-		"title":ui.opening()
+		"title":
+			if quality_menu:ui.quality_panel(valley.Presets.data,valley.quality_id)
+			else:ui.opening(valley.quality.name)
+			if not prefs.locked.is_empty() or not prefs.failed.is_empty():
+				ui.text("保存失败，请重试",ui.width-490,ui.height-86,320,51,19,ui.GOLD,true)
 		"edit":ui.mirror(drafts[selected],selected,tab_index,lit_preview,drafts!=looks or selected!=active_look)
 		"story":dialogue()
 		"rise":ui.clear()
@@ -141,25 +165,35 @@ func refresh():
 		"end":ui.ending()
 
 func dialogue():
-	match step:
-		0:ui.dialogue("小满","……门没锁，你也来躲雨吗？\n如果你也累了，这里还有个空位。",["嗯，想陪你坐坐","安静地坐到她身边"],"",1)
-		1:ui.dialogue("小满","我以前喜欢给每一场雨起名字。最近连提笔的力气都没有。\n我是不是把这一天又浪费掉了？",["累了，就让纸先空着吧","我也有这样的日子"],"",1)
-		2:ui.dialogue("窗边","小满松开了握着的纸星星。书上那杯茶还冒着热气。\n也许可以把它挪近一点。",["把热茶递给她"],"递给小满",1)
-		3:ui.dialogue("小满",("谢谢。有人愿意等我，" if reply==0 else "谢谢。原来你也会这样，")+"茶喝起来都暖和了。\n如果这一页只记一件今天发生过的小事呢？",["有人陪我听雨","我们分了一杯茶"],"",1)
-		4:ui.dialogue("小满","等等……你看，没有写字的纸星星，里面也有光。\n要一起把它点亮吗？",["轻触掌心的星星"],"点亮",1)
-		5:ui.dialogue("小满","窗上的倒影……你抬头的时候，我也抬起了头。\n也许，我就是那个累了很久的你。",["听她说下去"],"",1)
-		6:ui.dialogue("小满","你说，累了就让纸空着。今天没做完的事，你也可以先放一放。" if reply==0 else "原来你也有这样的日子。那就轮到我了。今天，换我陪着你。",["一起去外面透口气"],"",1)
+	var scene=Dialogue.data[step]
+	ui.dialogue(scene.speaker,scene.lines[mini(reply,scene.lines.size()-1)],scene.choices,scene.action,1)
+
+func save_progress():
+	if prefs.save_progress()!=OK:
+		note("保存失败，请重试")
 
 func toggle_mute():
 	mute=not mute
 	AudioServer.set_bus_mute(0,mute)
 	ui.muted=mute
 	if is_instance_valid(ui.weather):ui.weather.text="开声音" if mute else "静音"
-	prefs.set_value("play","mute",mute)
-	prefs.save(PATH)
+	prefs.settings.mute=mute
+	prefs.save_settings()
 
 func action(id):
 	if lotus.opened:return
+	if mode=="title" and id=="quality":
+		quality_menu=not quality_menu
+		refresh()
+		return
+	if quality_menu:
+		if id.begins_with("preset_"):
+			valley.set_quality(id.trim_prefix("preset_"))
+			prefs.settings.quality=valley.quality_id
+			prefs.save_settings()
+			quality_menu=false
+			refresh()
+		return
 	if id=="lotus":
 		lotus.open()
 		return
@@ -172,8 +206,15 @@ func action(id):
 		editor_action(id)
 		return
 	match id:
+		"jump":jump()
+		"wave":
+			if mode=="walk" and trip.panel=="" and not airborne and landing_left<=0. and footspeed<.08 and trip.target<0 and not auto_go:
+				girl.play_gesture("wave")
 		"meditate":
+			girl.play_gesture("")
 			trip.cancel()
+			if mode=="walk" and airborne:
+				settle_jump()
 			if mode in ["title","walk"]:meditation.enter()
 		"edit":
 			mode="edit"
@@ -220,7 +261,8 @@ func action(id):
 				t.tween_property(valley.cup,"position",Vector3(.193,.0,.081),.51).set_trans(Tween.TRANS_SINE)
 			if step==5:
 				saved=true
-				prefs.set_value("play","lit",true);prefs.save(PATH)
+				prefs.progress.story.lit=true
+				save_progress()
 				chime.play()
 			refresh()
 		"run":
@@ -238,6 +280,9 @@ func action(id):
 			ui.update_goal(got,indoors)
 
 func _unhandled_input(e):
+	if quality_menu:
+		if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:action("quality")
+		return
 	if lotus.opened:return
 	if mode=="walk" and trip.panel!="":
 		if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_M]:action("close")
@@ -254,9 +299,11 @@ func _unhandled_input(e):
 			KEY_SPACE,KEY_ENTER:
 				if mode=="title":action("start")
 				elif mode=="story" or mode=="end":action("choice0")
+				elif mode=="walk" and e.keycode==KEY_SPACE:jump()
 			KEY_R:yaw=0;tilt=.13;zoom=5.16
 			KEY_E:if mode=="walk":action("interact")
 			KEY_M:if mode=="walk":action("map")
+			KEY_G:if mode=="walk":action("wave")
 			KEY_H:if mode=="walk":ui.visible=not ui.visible
 			KEY_2:if mode=="story" and step in [0,1,3]:action("choice1")
 	if mode=="story" and step in [2,4] and ((e is InputEventMouseButton and e.button_index==1 and e.pressed) or (e is InputEventScreenTouch and e.pressed)):
@@ -279,6 +326,12 @@ func _input(e):
 		lotus.handle_key(e)
 		return
 	if mode!="walk":return
+	# A second finger doesn't generate a mouse press while the stick is held.
+	if e is InputEventScreenTouch and e.pressed and ui.visible and trip.panel=="":
+		if ui.jump_button.get_global_rect().has_point(e.position):
+			jump()
+			get_viewport().set_input_as_handled()
+			return
 	if e is InputEventScreenTouch and not e.pressed:touch(e.index,e.position,false)
 	if e is InputEventMouseButton and e.button_index==1 and not e.pressed:touch(-1,e.position,false)
 
@@ -300,6 +353,51 @@ func drag(id,pos,rel):
 func note(value):
 	notice_time=3.55
 	ui.note(value)
+
+func reset_jump():
+	airborne=false
+	vertical_speed=0.
+	jump_height=0.
+	flight_time=0.
+	landing_left=0.
+
+func jump():
+	if mode!="walk" or airborne or lotus.opened or trip.panel!="":return
+	airborne=true
+	flight_time=0.
+	landing_left=0.
+	vertical_speed=4.35 if indoors else JUMP_SPEED
+
+func settle_jump():
+	reset_jump()
+	var ground_y=valley.meadow.ground(girl.position.x,girl.position.z)
+	girl.position.y=maxf(ground_y,valley.fence_top(girl.position))
+	jump_height=girl.position.y-ground_y
+
+func update_height(dt):
+	var ground_y=valley.meadow.ground(girl.position.x,girl.position.z)
+	var floor_y=maxf(ground_y,valley.fence_top(girl.position))
+	landing_left=maxf(0.,landing_left-dt)
+	# A player who stops on a railing can step off either side.
+	if not airborne and jump_height>0. and floor_y<girl.position.y-.1:
+		airborne=true
+		landing_left=0.
+	if not airborne:
+		girl.position.y=floor_y
+		jump_height=floor_y-ground_y
+		return
+	# Integrate in world space so the trajectory doesn't follow the hills.
+	flight_time+=dt
+	girl.position.y+=(vertical_speed-.5*GRAVITY*dt)*dt
+	vertical_speed-=GRAVITY*dt
+	# The low timber lintel spans the doorway at z = -2.8.
+	if absf(girl.position.z+2.8)<.46 and absf(girl.position.x-1.83)<.9 and girl.position.y>.58:
+		girl.position.y=.58
+		vertical_speed=minf(0.,vertical_speed)
+	jump_height=girl.position.y-ground_y
+	if girl.position.y<=floor_y:
+		settle_jump()
+		landing_left=LAND_TIME
 
 func moving(dt):
 	if trip.panel!="":return
@@ -324,25 +422,28 @@ func moving(dt):
 				var d=absf(girl.position.z-valley.blooms[i].position.z)
 				if d<closest:
 					closest=d;dest=valley.blooms[i].position
-			if dest==null:auto_go=false;return
-			dest.y=0
-			if closest>1.68:dest=Vector3(valley.road(girl.position.z+sign(dest.z-girl.position.z)*1.24),0,girl.position.z+sign(dest.z-girl.position.z)*1.24)
+			if dest==null:
+				auto_go=false
+				dest=girl.position
+			elif closest>1.68:dest=Vector3(valley.road(girl.position.z+sign(dest.z-girl.position.z)*1.24),0,girl.position.z+sign(dest.z-girl.position.z)*1.24)
 		dir=dest-girl.position
+		dir.y=0.
 		if dir.length()<.23:auto_index+=1
 		dir=dir.normalized()
 		yaw=lerp_angle(yaw,0,dt*3)
 	var fast=running or Input.is_key_pressed(KEY_SHIFT)
 	var speed=(5.95 if not indoors and not auto_go else 4.95) if fast else 2.02
 	# The grid includes safe turns around fences. Inertia could cut through a gatepost.
-	velocity=dir*speed if trip.target!=-1 else velocity.move_toward(dir*speed,dt*15.8)
+	var acceleration=8. if airborne and not auto_go else 15.8
+	velocity=dir*speed if trip.target!=-1 else velocity.move_toward(dir*speed,dt*acceleration)
 	var old=girl.position
 	var delta=velocity*dt
 	var nx=old+Vector3(delta.x,0,0)
 	if valley.passable(nx):girl.position=nx
 	var nz=girl.position+Vector3(0,0,delta.z)
 	if valley.passable(nz):girl.position=nz
-	girl.position.y=valley.meadow.ground(girl.position.x,girl.position.z)
 	footspeed=old.distance_to(girl.position)/maxf(.0001,dt)
+	update_height(dt)
 	if dir.length()>.05:
 		girl.rotation.y=lerp_angle(girl.rotation.y,atan2(dir.x,dir.z),1-exp(-dt*11))
 	if indoors and not valley.in_house(girl.position):
@@ -360,15 +461,17 @@ func moving(dt):
 		trip.cancel()
 		auto_go=false
 		note("前面有东西挡住了，换个方向走走吧。")
+	var reach=girl.position+Vector3.UP*(1.-jump_height)
 	for i in 4:
 		var b=valley.blooms[i]
-		if trip.target==-1 and b.visible and b.position.distance_to(girl.position+Vector3.UP)<.92:
+		if trip.target==-1 and b.visible and b.position.distance_to(reach)<.92:
 			b.visible=false;got+=1;chime.play()
 			note(["好像踩进了一小片阳光。","你听，树上有只鸟在唱歌。","想跑就跑吧，不用赶到哪里去。","把今天的风，夹进雨声手记。"][got-1])
-			if got==4:
-				auto_go=false;done=true
-				velocity=Vector3.ZERO
-				mode="end";scene_time=0;refresh()
+			if got==4:auto_go=false
+	if got==4 and not done and not airborne:
+		done=true
+		velocity=Vector3.ZERO
+		mode="end";scene_time=0;refresh()
 
 func compose(snap=false):
 	var aim
@@ -403,7 +506,10 @@ func compose(snap=false):
 		fov=42
 	else:
 		fov=53 if indoors else 55+minf(4.,footspeed*.69)
+		# Follow only part of the arc to keep the horizon steady.
+		focus.y-=jump_height*.68
 		if indoors:
+			hero.y-=jump_height*.55
 			var dst=clampf(3.53-hero.z,.59,3.22)
 			pos=hero+Vector3(.03,2.38 if dst>1.6 else 2.71,dst)
 			aim=hero+Vector3(0,.91,0)
@@ -452,25 +558,33 @@ func simulate(dt):
 		notice_time-=dt
 		if notice_time<=0:ui.note("")
 		moving(dt)
+		if airborne or trip.target>=0 or trip.panel!="":
+			girl.play_gesture("")
+		if girl.gesture=="wave":
+			var facing=cam.position-girl.position
+			girl.rotation.y=lerp_angle(girl.rotation.y,atan2(facing.x,facing.z),1.-exp(-dt*10.))
 	elif mode=="end":
 		girl.rotation.y=lerp_angle(girl.rotation.y,PI+.38,dt*4.2)
 	girl.pose(dt,warmth,up,footspeed if mode=="walk" else .0,lift)
+	if mode=="walk" and (airborne or landing_left>0.):
+		var air=smoothstep(0.,.12,flight_time)*smoothstep(0.,.37,jump_height)
+		girl.jump_pose(air,clampf(-vertical_speed/5.,0.,1.),sin(PI*landing_left/LAND_TIME))
 	compose()
 
 
+const EXPORT_ROOT="res://../Exports"
+const CHARACTER_FILE="Characters/xiaoman.glb"
+
 func export_model():
-	debug_shots=true
-	girl.position=Vector3.ZERO;girl.rotation=Vector3.ZERO
-	bake_clips()
-	girl.pose(1.32,1.0,1.0,0.,0.)
-	girl.lap.free();girl.spark.free();girl.light.free()
-	var doc=GLTFDocument.new()
-	var state=GLTFState.new()
-	var err=doc.append_from_scene(girl,state)
-	if err==OK:
-		err=doc.write_to_filesystem(state,ProjectSettings.globalize_path("res://../Build/Xiaoman.glb"))
+	var err=write_model()
 	print("Model export: ",err)
-	get_tree().quit()
+	get_tree().quit(err)
+
+func write_model():
+	var path=ProjectSettings.globalize_path(EXPORT_ROOT).simplify_path().path_join(CHARACTER_FILE)
+	var err=DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if err!=OK:return err
+	return preload("res://Characters/CharacterExport.gd").write(self,path)
 
 func shot(label):
 	for i in 4:await get_tree().process_frame
@@ -494,8 +608,9 @@ func review():
 	forward_time(34)
 	await shot("mirror_pack")
 	action("save_face")
-	prefs=ConfigFile.new()
-	prefs.load(PATH)
+	var check_store=SaveStore.new()
+	check_store.open(PATH)
+	prefs.progress.appearance=check_store.progress.appearance
 	load_looks()
 	if active_look!=1 or looks[1].jaw!=75 or looks[1].iris!=1:
 		get_tree().quit(5)
@@ -523,7 +638,7 @@ func review():
 	lotus.action("original")
 	lotus.action("close")
 	print("CHECK bundled music passed")
-	if prefs.has_section("meditation"):prefs.erase_section("meditation")
+	prefs.settings.meditation.clear()
 	action("meditate")
 	action("sound0")
 	action("guide1")
@@ -583,6 +698,16 @@ func review():
 	print("CHECK return and manual exit passed")
 	opening()
 	action("yard")
+	action("jump")
+	forward_time(20)
+	if not airborne or jump_height<.9:
+		get_tree().quit(12)
+		return
+	forward_time(36)
+	if airborne or jump_height!=0.:
+		get_tree().quit(13)
+		return
+	print("CHECK jump and landing passed")
 	action("map")
 	action("travel3")
 	forward_time(525)
@@ -594,48 +719,16 @@ func review():
 		get_tree().quit(11)
 		return
 	print("CHECK meadow and lamp passed")
+	for player in find_children("*","AudioStreamPlayer",true,false):player.stop()
+	await get_tree().create_timer(.55).timeout
 	get_tree().quit()
-
-
-# Build portable transform clips for the separate glTF, independent of the runtime state machine.
-func bake_clips():
-	var player=AnimationPlayer.new()
-	girl.add_child(player)
-	var lib=AnimationLibrary.new()
-	player.add_animation_library("",lib)
-	var driven=[girl.hips,girl.chest,girl.head,girl.hair_tail,girl.skirt,girl.clip,girl.mouth]
-	for pair in girl.legs+girl.arms:driven.append_array(pair)
-	driven.append_array(girl.eyes+girl.ribbons+girl.brows)
-	for clip in ["Idle","Walk","Run"]:
-		var speed={"Idle":0.0,"Walk":2.02,"Run":4.95}[clip]
-		var period=3.5 if speed==0 else TAU/(6.8+speed*1.36)
-		var anim=Animation.new()
-		anim.length=period
-		anim.loop_mode=Animation.LOOP_LINEAR
-		var tracks=[]
-		for n in driven:
-			for kind in [Animation.TYPE_POSITION_3D,Animation.TYPE_ROTATION_3D,Animation.TYPE_SCALE_3D]:
-				var idx=anim.add_track(kind)
-				anim.track_set_path(idx,girl.get_path_to(n))
-				tracks.append([idx,n,kind])
-		for k in 49:
-			var t=k/48.0
-			girl.clock=.61+(t if k<48 else .0)*period
-			girl.phase=t*TAU
-			girl.movement=clampf(speed/2.7,0,1)
-			girl.pose(0.,1.,1.,speed,0.)
-			for track in tracks:
-				var n=track[1]
-				var value=n.position if track[2]==Animation.TYPE_POSITION_3D else (n.quaternion if track[2]==Animation.TYPE_ROTATION_3D else n.scale)
-				anim.track_insert_key(track[0],t*period,value)
-		lib.add_animation(clip,anim)
 
 
 func load_looks():
 	looks.clear()
 	for i in 3:
-		looks.append(Look.read(prefs.get_value("appearance","slot"+str(i),Look.SEEDS[i])))
-	active_look=clampi(int(prefs.get_value("appearance","active",0)),0,2)
+		looks.append(Look.read(prefs.progress.appearance.get("slot"+str(i),Look.SEEDS[i])))
+	active_look=clampi(int(prefs.progress.appearance.get("active",0)),0,2)
 
 func pose_for_mirror(dt):
 	girl.pose(dt,1. if lit_preview else .0,0.,.0,.0)
@@ -644,6 +737,7 @@ func pose_for_mirror(dt):
 	girl.head.rotation.x=-.044+.012*sin(girl.clock*1.84)
 	girl.head.rotation.y=.025*sin(girl.clock*.92)
 	girl.head.rotation.z=.013*cos(girl.clock*.83)
+	girl.rig.sync(girl)
 	girl.spark.visible=false
 	girl.light.light_energy=.225
 
@@ -659,12 +753,12 @@ func editor_action(id):
 			opening()
 			return
 		"save_face":
-			for i in 3:prefs.set_value("appearance","slot"+str(i),drafts[i])
-			prefs.set_value("appearance","active",selected)
-			if prefs.save(PATH)!=OK:
+			var previous=prefs.progress.appearance
+			prefs.progress.appearance={"active":selected}
+			for i in 3:prefs.progress.appearance["slot"+str(i)]=drafts[i].duplicate()
+			if prefs.save_progress()!=OK:
 				ui.edit_status.text="保存失败，请重试"
-				for i in 3:prefs.set_value("appearance","slot"+str(i),looks[i])
-				prefs.set_value("appearance","active",active_look)
+				prefs.progress.appearance=previous
 				return
 			active_look=selected
 			looks=drafts.duplicate(true)

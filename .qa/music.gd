@@ -30,7 +30,7 @@ func click(pos, end=Vector2.ZERO):
 func test():
 	g=load("res://Light.tscn").instantiate()
 	g.PATH="user://song_test.ini"
-	ConfigFile.new().save(g.PATH)
+	preload("fixture.gd").reset(g.PATH)
 	root.add_child(g)
 	g.debug_shots=true
 	g.forward_time(22)
@@ -77,7 +77,7 @@ func test():
 	p.volume=67
 	p.action("loop")
 	p.action("close")
-	check(not p.opened and g.prefs.get_value("music","volume")==67 and g.prefs.get_value("music","repeat")==true,"save volume and mode")
+	check(not p.opened and g.prefs.settings.music.volume==67 and g.prefs.settings.music.repeat==true,"save volume and mode")
 	g.action("yard")
 	g.forward_time(30)
 	await g.shot("music_yard")
@@ -120,4 +120,4 @@ func test():
 	p._process(.75)
 	check(p.selected==-1 and not g.music.stream_paused and not p.player.playing,"restore original")
 	print("Music test failures ",failures)
-	quit(failures)
+	await preload("fixture.gd").finish(self,failures)

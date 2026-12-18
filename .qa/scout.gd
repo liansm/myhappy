@@ -5,7 +5,7 @@ func show():
 	var before=Time.get_ticks_msec()
 	g=load("res://Light.tscn").instantiate()
 	g.PATH="user://scout.ini"
-	ConfigFile.new().save(g.PATH)
+	preload("fixture.gd").reset(g.PATH)
 	root.add_child(g)
 	g.debug_shots=true
 	print("started in ms ",Time.get_ticks_msec()-before)
@@ -15,8 +15,8 @@ func show():
 	var v=g.valley.village
 	for i in 3:
 		v.sow(i,i)
-		v.crop_times[i]-=65
-	v.started_at-=750.
+		v.state.data.plants[v.catalog.plots[i]].planted_at-=65
+	v.state.data.started_at-=750.
 	v.update_age(0.,true)
 	g.girl.position=Vector3(.79,0,-8.16)
 	g.girl.rotation.y=PI-.38

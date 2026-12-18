@@ -4,7 +4,7 @@ var frame=0
 func _initialize():
 	g=load("res://Light.tscn").instantiate()
 	g.PATH="user://mirror_capture.ini"
-	ConfigFile.new().save(g.PATH)
+	preload("fixture.gd").reset(g.PATH)
 	root.add_child.call_deferred(g)
 
 func _process(_dt):

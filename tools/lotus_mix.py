@@ -12,7 +12,7 @@ from scipy import signal
 import soundfile as sf
 
 WORK = Path(".engine/lotus")
-OUT = Path("Light/lotus")
+OUT = Path("Light/Assets/Audio/Lotus")
 RATE = 32000
 
 

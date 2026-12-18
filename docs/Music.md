@@ -14,7 +14,7 @@
 
 ## 离线制作与复测
 
-游戏直接读取 [三个 Ogg Vorbis 文件](../Light/lotus/)，不需要语音引擎。重新制作时在仓库根目录运行以下命令。
+游戏直接读取 [三个 Ogg Vorbis 文件](../Light/Assets/Audio/Lotus/)，不需要语音引擎。重新制作时在仓库根目录运行以下命令。
 
 1. 把两个真人录音的原始文件放入 `.engine/lotus/`，保留 Commons 文件名并将空格换成下划线。《心经》使用第一个版本，文件名以 `layperson.ogg` 结尾。
 2. 按[配音制作说明](Audio.md)准备中文模型与 Python 环境，另安装 `praat-parselmouth`、`pyloudnorm` 和 `imageio-ffmpeg`。

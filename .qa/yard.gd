@@ -27,7 +27,7 @@ func enter():
 	g.forward_time(50)
 
 func test():
-	ConfigFile.new().save("user://fields_check.ini")
+	preload("fixture.gd").reset("user://fields_check.ini")
 	await enter()
 	await g.shot("field_title")
 	g.action("yard")
@@ -71,7 +71,7 @@ func test():
 	g.queue_free()
 	await process_frame
 	await enter()
-	check(g.valley.village.lit==[true,true,true] and g.valley.village.plant_ids==[0,1,2] and g.valley.village.bonus>=85.,"persistence")
+	check(g.valley.village.lit==[true,true,true] and g.valley.village.plant_ids==[0,1,2] and g.valley.village.state.data.care>=85.,"persistence")
 	g.action("yard")
 	go(3)
 	go(0)
@@ -82,4 +82,4 @@ func test():
 	g.touch(2,Vector2.ZERO,false)
 	check(g.trip.target==-1,"take control")
 	print("TOTAL FAILURES ",fails)
-	quit(fails)
+	await preload("fixture.gd").finish(self,fails)

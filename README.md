@@ -1,30 +1,55 @@
 # 点亮 Light
 
-**v0.6.0 · 莲音**　用 Godot 4.8 制作的 3D 陪伴游戏。陪小满躲一场雨，点亮她手里的星星，再一起走进原野。标题页可调整脸型、五官和发型，支持白发和三个本地造型位。
+**点亮**　用 Godot 4.8 制作的 3D 陪伴游戏。陪小满躲一场雨，点亮她手里的星星，再一起走进原野。标题页可调整脸型、五官和发型，支持白发和三个本地造型位。
+
+标题页「画质」提供流畅、标准、高清、极致四档。旧版的造型、故事、花圃与院灯进度会自动转换为本地 JSON，保留原始 INI。转换完成后，新进度只写入 JSON。
+
+[画质设置](Media/Screenshots/Quality.png) · [村庄布局预览](Media/Screenshots/Layout.png) · [编辑与迁移说明](docs/场景编辑与迁移.md)
+
+进入小院，在原地按 G 或点「挥手」，小满会转向镜头，笑着挥手。给星愿树浇水或第一次点亮邻居家的院灯时，她会点头回应。工作区内可播放 `Media/Videos/Wave.mp4`。
+
+![小满在小院挥手](Media/Screenshots/Wave.png)
+
+自由漫游时，按空格或点右侧「跳跃」就能起跳。可以原地跳，也可以在小院里助跑，跃过矮木栏。工作区内的 `Media/Videos/Jump.mp4` 展示了跳跃动作。
 
 点右上角「音乐」，可以边散步边听《般若心经》《大悲咒》和《三皈依》。唱诵由玩家主动选择，《大悲咒》采用合成女声，另两首为真人录音。支持拖动进度、调节音量、单曲或列表循环。冥想时也可以将唱诵与环境声搭配。见[曲目来源与制作说明](docs/Music.md)。
 
-![莲音播放器](Build/Lotus.png)
+![莲音播放器](Media/Screenshots/Lotus.png)
 
-从标题页选择「去小院 · 风铃原野」即可跳过序章。照顾星愿树，种向日葵、蓝铃花或小南瓜，穿过草坡为三位离线邻居点灯。植物生长和院灯状态保存在本机。M 打开地点图，E 互动，H 隐藏或恢复界面。工作区内的 `Build/Field.mp4` 是场景演示。
+从标题页选择「去小院 · 风铃原野」即可跳过序章。照顾星愿树，种向日葵、蓝铃花或小南瓜，穿过草坡为三位离线邻居点灯。植物生长和院灯状态保存在本机。M 打开地点图，E 互动，H 隐藏或恢复界面。工作区内的 `Media/Videos/Field.mp4` 是场景演示。
 
-![风铃原野](Build/Meadow.png)
+![风铃原野](Media/Screenshots/Meadow.png)
 
-[看看长大的星愿树和花圃](Build/Yard.png) · [拜访杏桃家](Build/PorchLight.png)
+[看看长大的星愿树和花圃](Media/Screenshots/Yard.png) · [拜访杏桃家](Media/Screenshots/PorchLight.png)
 
 标题页或漫游时点右上角「窗边冥想」，可以听海浪、炉火或窗雨的立体声实录。默认只听声音。选择引导词后可以试听中英文离线配音，分别调节环境声、钢琴和人声音量。游戏用于放松与陪伴，不能替代专业诊疗。见[科学依据与路线](docs/科学依据与路线.md)。
 
-![窗边冥想](Build/Meditation.png)
+![窗边冥想](Media/Screenshots/Meditation.png)
 
-![小满的造型编辑界面](Build/WhiteHair.png)
+![小满的造型编辑界面](Media/Screenshots/WhiteHair.png)
 
-用 Godot 4.8 标准版导入 [Light/project.godot](Light/project.godot)，按 F5 运行。场景在运行时生成。参见 [试玩和导出说明](Build/试玩说明.md) 与 [小满三维模型](Build/Xiaoman.glb)。
+用 Godot 4.8 标准版导入 [Light/project.godot](Light/project.godot)，按 F5 运行。打开 [Light.tscn](Light/Light.tscn) 的 World 节点，能预览和调整村庄、道路与小院。详见[场景编辑、存档与资源导出](docs/场景编辑与迁移.md)。另见[试玩说明](docs/试玩说明.md)。
 
-源码仓库不包含引擎、签名密钥、安装包和录像。已有本地构建的工作区可从 `Build` 目录打开 `Light.exe`、`Light.apk`、`Light.mp4` 和 `Face.mp4`。游戏可直接使用仓库中的音频，如需重新合成，可在安装 NumPy 后从仓库根目录运行 `python tools/score.py`。
+## 工程与打包
 
-本地有声预览是 `Build/Listen.mp3` 和 `Build/Meditation.mp4`。见[录音来源与配音制作](docs/Audio.md)。用 Godot 4.8 运行 `.qa/meditation.gd` 可检查声音切换、计时、引导和场景返回。脚本需要图形环境，通过 `--path Light --script` 传入脚本绝对路径。
+只维护一份 `Light/` 工程。版本号由 [project.godot](Light/project.godot) 管理，升级时沿用原目录。Windows 在仓库根目录执行 `.\tools\build.ps1` 可重新生成、检查模型并打包两个平台。环境配置和升级命令见[打包与版本管理](docs/场景编辑与迁移.md#打包与版本管理)。
+
+| 路径 | 用途 |
+|---|---|
+| [Light/Assets](Light/Assets/) | 游戏使用的音频、字体、贴图、着色器和外部模型 |
+| [Light/Data](Light/Data/) | 花圃、剧情和画质配置。场景布局由 [Light.tscn](Light/Light.tscn) 管理 |
+| `Exports/` | 可重新生成的角色、环境模型和数据。小满模型在 `Characters/xiaoman.glb` |
+| `Build/` | Windows 试玩包 `Windows/Light.exe` 和 Android 试玩包 `Android/Light.apk` |
+| [Media/Screenshots](Media/Screenshots/) | 项目截图。录像和试听分别在本地 `Media/Videos/` 和 `Media/Audio/` |
+| [tools](tools/) 和 [.qa](.qa/) | 资源制作、打包和回归测试 |
+
+仓库不包含引擎、签名密钥、安装包、可再生成的导出目录和本地录像。使用仓库中的音频即可直接运行游戏。若需重新合成配乐，可在安装 NumPy 后从仓库根目录运行 `python tools/score.py`。
+
+本地有声预览是 `Media/Audio/Listen.mp3` 和 `Media/Videos/Meditation.mp4`。见[录音来源与配音制作](docs/Audio.md)。用 Godot 4.8 运行 `.qa/meditation.gd` 可检查声音切换、计时、引导和场景返回。脚本需要图形环境，通过 `--path Light --script` 传入脚本绝对路径。
 
 ## 微光 · 小满的雨声手记（旧版网页）
+
+网页版使用根目录下独立的 `assets/`。见[网页版试玩预览](Media/Screenshots/试玩预览.jpg)。
 
 **第一天就能看见光。** 这是一段原创的短篇互动故事，适合先试人物和情绪节奏。序章共 18 幕，含两处选择、一次点亮和镜前回响。按自己的速度阅读，几分钟就能走完。日常陪伴满约 20 分钟有休息提示，若正在聊天，会等到关闭对话再显示。没有每日最低在线时间。
 

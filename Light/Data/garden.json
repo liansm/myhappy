@@ -1,0 +1,14 @@
+{
+  "plants": [
+    {"id":"plant_sunflower", "name":"向日葵", "model":"sunflower", "growth_seconds":55},
+    {"id":"plant_bluebell", "name":"蓝铃花", "model":"bluebell", "growth_seconds":55},
+    {"id":"plant_pumpkin", "name":"小南瓜", "model":"pumpkin", "growth_seconds":55}
+  ],
+  "plots": ["plot_01", "plot_02", "plot_03"],
+  "neighbors": [
+    {"id":"xingtao", "name":"杏桃家", "roof":["b13f32","d55c39","f08347"], "flower":"ff9873", "tree":1},
+    {"id":"qinghe", "name":"青禾家", "roof":["245d69","317f81","55a699"], "flower":"fff2c3", "tree":0},
+    {"id":"ziteng", "name":"紫藤家", "roof":["61406a","815986","aa769a"], "flower":"ed9ad6", "tree":3}
+  ],
+  "tree": {"watering_bonus":85, "cooldown":12, "star_interval":65}
+}

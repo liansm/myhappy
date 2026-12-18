@@ -1,6 +1,221 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Light.gd" id="1"]
 
+[ext_resource type="Script" path="res://World/Layout.gd" id="2"]
+
 [node name="Light" type="Node3D"]
 script = ExtResource("1")
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Yard" type="Node3D" parent="World"]
+
+[node name="Start" type="Marker3D" parent="World/Yard"]
+position = Vector3(1.41, 0, -8)
+
+[node name="Arrival" type="Marker3D" parent="World/Yard"]
+position = Vector3(1.82, 0, -7.8)
+
+[node name="WishTree" type="Marker3D" parent="World/Yard"]
+position = Vector3(-3.4, 0, -8.8)
+
+[node name="Arrival" type="Marker3D" parent="World/Yard/WishTree"]
+position = Vector3(1.74, 0, 0)
+
+[node name="plot_01" type="Marker3D" parent="World/Yard"]
+position = Vector3(5.32, 0, -6.1)
+
+[node name="Arrival" type="Marker3D" parent="World/Yard/plot_01"]
+position = Vector3(-1.9, 0, 0)
+
+[node name="plot_02" type="Marker3D" parent="World/Yard"]
+position = Vector3(5.32, 0, -8.8)
+
+[node name="Arrival" type="Marker3D" parent="World/Yard/plot_02"]
+position = Vector3(-1.87, 0, 0)
+
+[node name="plot_03" type="Marker3D" parent="World/Yard"]
+position = Vector3(5.32, 0, -11.5)
+
+[node name="Arrival" type="Marker3D" parent="World/Yard/plot_03"]
+position = Vector3(-1.87, 0, 0)
+
+[node name="Windmill" type="Marker3D" parent="World"]
+position = Vector3(1, 5.35, -62)
+
+[node name="Arrival" type="Marker3D" parent="World/Windmill"]
+position = Vector3(-5, 0, 8)
+
+[node name="RoadEnd" type="Marker3D" parent="World/Windmill"]
+position = Vector3(0, 0, 1)
+
+[node name="Homes" type="Node3D" parent="World"]
+
+[node name="xingtao" type="Marker3D" parent="World/Homes"]
+position = Vector3(-20, 1.22, -36)
+
+[node name="Arrival" type="Marker3D" parent="World/Homes/xingtao"]
+position = Vector3(0, 0, 11.38)
+
+[node name="Lamp" type="Marker3D" parent="World/Homes/xingtao"]
+position = Vector3(1.69, 0, 10.09)
+
+[node name="RoadEnd" type="Marker3D" parent="World/Homes/xingtao"]
+position = Vector3(0, 0, 2)
+
+[node name="qinghe" type="Marker3D" parent="World/Homes"]
+position = Vector3(21, 2.14, -42)
+
+[node name="Arrival" type="Marker3D" parent="World/Homes/qinghe"]
+position = Vector3(0, 0, 11.38)
+
+[node name="Lamp" type="Marker3D" parent="World/Homes/qinghe"]
+position = Vector3(1.69, 0, 10.09)
+
+[node name="RoadEnd" type="Marker3D" parent="World/Homes/qinghe"]
+position = Vector3(0, 0, 2)
+
+[node name="ziteng" type="Marker3D" parent="World/Homes"]
+position = Vector3(40, 3.7, -65)
+
+[node name="Arrival" type="Marker3D" parent="World/Homes/ziteng"]
+position = Vector3(0, 0, 11.38)
+
+[node name="Lamp" type="Marker3D" parent="World/Homes/ziteng"]
+position = Vector3(1.69, 0, 10.09)
+
+[node name="RoadEnd" type="Marker3D" parent="World/Homes/ziteng"]
+position = Vector3(0, 0, 2)
+
+[node name="Roads" type="Node3D" parent="World"]
+
+[node name="xingtao" type="Node3D" parent="World/Roads"]
+
+[node name="Point1" type="Marker3D" parent="World/Roads/xingtao"]
+position = Vector3(0.82, 0, -21)
+
+[node name="Point2" type="Marker3D" parent="World/Roads/xingtao"]
+position = Vector3(-4, 0, -23)
+
+[node name="Point3" type="Marker3D" parent="World/Roads/xingtao"]
+position = Vector3(-12, 0, -21)
+
+[node name="Point4" type="Marker3D" parent="World/Roads/xingtao"]
+position = Vector3(-18, 0, -23)
+
+[node name="Point5" type="Marker3D" parent="World/Roads/xingtao"]
+position = Vector3(-20, 0, -26)
+
+[node name="qinghe" type="Node3D" parent="World/Roads"]
+
+[node name="Point1" type="Marker3D" parent="World/Roads/qinghe"]
+position = Vector3(2, 0, -22)
+
+[node name="Point2" type="Marker3D" parent="World/Roads/qinghe"]
+position = Vector3(10, 0, -23)
+
+[node name="Point3" type="Marker3D" parent="World/Roads/qinghe"]
+position = Vector3(16, 0, -26)
+
+[node name="Point4" type="Marker3D" parent="World/Roads/qinghe"]
+position = Vector3(21, 0, -32)
+
+[node name="ziteng" type="Node3D" parent="World/Roads"]
+
+[node name="Point1" type="Marker3D" parent="World/Roads/ziteng"]
+position = Vector3(21, 0, -31)
+
+[node name="Point2" type="Marker3D" parent="World/Roads/ziteng"]
+position = Vector3(30, 0, -32)
+
+[node name="Point3" type="Marker3D" parent="World/Roads/ziteng"]
+position = Vector3(37, 0, -39)
+
+[node name="Point4" type="Marker3D" parent="World/Roads/ziteng"]
+position = Vector3(40, 0, -50)
+
+[node name="Windmill" type="Node3D" parent="World/Roads"]
+
+[node name="Point1" type="Marker3D" parent="World/Roads/Windmill"]
+position = Vector3(2.7, 0, -22)
+
+[node name="Point2" type="Marker3D" parent="World/Roads/Windmill"]
+position = Vector3(3, 0, -28)
+
+[node name="Point3" type="Marker3D" parent="World/Roads/Windmill"]
+position = Vector3(-3, 0, -37)
+
+[node name="Point4" type="Marker3D" parent="World/Roads/Windmill"]
+position = Vector3(-3, 0, -44)
+
+[node name="Point5" type="Marker3D" parent="World/Roads/Windmill"]
+position = Vector3(2, 0, -52)
+
+[node name="Trees" type="Node3D" parent="World"]
+
+[node name="Tree01" type="Marker3D" parent="World/Trees"]
+position = Vector3(-8.0, 0, -12.0)
+metadata/height = 6.0
+metadata/palette = 2
+
+[node name="Tree02" type="Marker3D" parent="World/Trees"]
+position = Vector3(9.8, 0, -13.8)
+metadata/height = 6.6
+metadata/palette = 0
+
+[node name="Tree03" type="Marker3D" parent="World/Trees"]
+position = Vector3(-13.0, 0, -26.0)
+metadata/height = 5.1
+metadata/palette = 0
+
+[node name="Tree04" type="Marker3D" parent="World/Trees"]
+position = Vector3(12.0, 0, -29.0)
+metadata/height = 5.75
+metadata/palette = 1
+
+[node name="Tree05" type="Marker3D" parent="World/Trees"]
+position = Vector3(-28.0, 0, -26.0)
+metadata/height = 6.9
+metadata/palette = 2
+
+[node name="Tree06" type="Marker3D" parent="World/Trees"]
+position = Vector3(29.0, 0, -22.0)
+metadata/height = 7.3
+metadata/palette = 0
+
+[node name="Tree07" type="Marker3D" parent="World/Trees"]
+position = Vector3(-19.0, 0, -12.0)
+metadata/height = 8.0
+metadata/palette = 0
+
+[node name="Tree08" type="Marker3D" parent="World/Trees"]
+position = Vector3(20.0, 0, -7.0)
+metadata/height = 5.0
+metadata/palette = 2
+
+[node name="Tree09" type="Marker3D" parent="World/Trees"]
+position = Vector3(-10.0, 0, -47.0)
+metadata/height = 7.9
+metadata/palette = 0
+
+[node name="Tree10" type="Marker3D" parent="World/Trees"]
+position = Vector3(10.0, 0, -49.0)
+metadata/height = 6.25
+metadata/palette = 2
+
+[node name="Tree11" type="Marker3D" parent="World/Trees"]
+position = Vector3(30.0, 0, -55.0)
+metadata/height = 6.0
+metadata/palette = 1
+
+[node name="Tree12" type="Marker3D" parent="World/Trees"]
+position = Vector3(-9.0, 0, 1.0)
+metadata/height = 6.0
+metadata/palette = 1
+
+[node name="Tree13" type="Marker3D" parent="World/Trees"]
+position = Vector3(12.0, 0, 0.7)
+metadata/height = 5.7
+metadata/palette = 0

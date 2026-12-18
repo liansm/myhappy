@@ -14,7 +14,7 @@ func check(ok, label):
 func test():
 	g = load("res://Light.tscn").instantiate()
 	g.PATH="user://window_test.ini"
-	ConfigFile.new().save(g.PATH)
+	preload("fixture.gd").reset(g.PATH)
 	root.add_child(g)
 	g.debug_shots=true
 	g.forward_time(22)
@@ -109,4 +109,4 @@ func test():
 					old=line
 				if count!=(6 if minutes==1 else 12):valid=false
 	check(valid,"all 144 clips, timings and line widths")
-	quit(failures)
+	await preload("fixture.gd").finish(self,failures)

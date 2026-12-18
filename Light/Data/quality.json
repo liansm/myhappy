@@ -1,0 +1,6 @@
+{
+  "low":      {"name":"流畅", "tufts":380,  "blades":4,  "grass_range":20, "tree_range":42,  "shadow_range":16},
+  "balanced": {"name":"标准", "tufts":630,  "blades":5,  "grass_range":33, "tree_range":54,  "shadow_range":24},
+  "high":     {"name":"高清", "tufts":1520, "blades":8,  "grass_range":51, "tree_range":93,  "shadow_range":42},
+  "ultra":    {"name":"极致", "tufts":2280, "blades":8,  "grass_range":70, "tree_range":110, "shadow_range":54}
+}
