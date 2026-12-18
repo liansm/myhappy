@@ -80,7 +80,7 @@ func _ready():
 	valley.set_quality(prefs.settings.get("quality",""))
 	valley.layout=$World.snapshot()
 	add_child(valley)
-	valley.village.restore(prefs.progress.garden)
+	valley.village.restore(prefs.progress.garden,prefs.save_garden)
 	valley.village.changed.connect(save_progress)
 	add_child(trip)
 	add_child(creator)
@@ -167,9 +167,10 @@ func refresh():
 		"story":dialogue()
 		"rise":ui.clear()
 		"walk":
-			ui.roam(got)
-			ui.update_goal(got,indoors)
-			ui.note("")
+			if trip.panel not in ["bag","harvest"]:
+				ui.roam(got)
+				ui.update_goal(got,indoors)
+				ui.note("")
 			trip.attach()
 		"end":ui.ending(nickname)
 
@@ -300,6 +301,7 @@ func _notification(what):
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and not lotus.opened:
 		if not creator.stage.is_empty():creator.back()
 		elif mode=="edit":opening()
+		elif mode=="walk" and trip.panel!="":action("close")
 
 func _unhandled_input(e):
 	if quality_menu:
@@ -318,7 +320,7 @@ func _unhandled_input(e):
 				elif creator.stage=="confirm":action("confirm_character")
 		return
 	if mode=="walk" and trip.panel!="":
-		if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_M]:action("close")
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_M,KEY_B]:action("close")
 		return
 	if mode=="meditation":
 		if e is InputEventKey and e.pressed and not e.echo:
@@ -336,6 +338,7 @@ func _unhandled_input(e):
 			KEY_R:yaw=0;tilt=.13;zoom=5.16
 			KEY_E:if mode=="walk":action("interact")
 			KEY_M:if mode=="walk":action("map")
+			KEY_B:if mode=="walk":action("bag")
 			KEY_G:if mode=="walk":action("wave")
 			KEY_H:if mode=="walk":ui.visible=not ui.visible
 			KEY_2:if mode=="story" and step in [0,1,3]:action("choice1")
@@ -433,7 +436,6 @@ func update_height(dt):
 		landing_left=LAND_TIME
 
 func moving(dt):
-	if trip.panel!="":return
 	var input=Input.get_vector("ui_left","ui_right","ui_up","ui_down")+stick_pos
 	input.x+=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))
 	input.y+=int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W))
@@ -513,7 +515,14 @@ func compose(snap=false):
 	var hero=girl.position
 	var focus=hero+Vector3(0,.96,0)
 	cam.h_offset=0.0
-	if mode=="create":
+	var preview=mode=="walk" and trip.previewing()
+	girl.visible=not preview
+	if preview:
+		aim=valley.village.WINDOW+Vector3(0,.39,0)
+		pos=aim+Vector3(-.18,.085,1.61)
+		fov=rad_to_deg(2.*atan(tan(deg_to_rad(21.))*ui.height/768.))
+		cam.h_offset=(trip.bag.WIDTH+trip.bag.MARGIN)*1.61*tan(deg_to_rad(fov*.5))/ui.height
+	elif mode=="create":
 		var close=creator.stage=="name"
 		var distance=1.95 if close else 3.22
 		aim=hero+Vector3(0,1.32 if close else .87,0)
@@ -556,12 +565,16 @@ func compose(snap=false):
 		else:
 			aim=focus+Vector3(0,.31,0)
 			pos=valley.safe_camera(aim,aim+Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,yaw)*zoom)
+		if trip.panel=="bag":
+			# Pan the lens without moving the camera through nearby walls.
+			var offset=(trip.bag.WIDTH+trip.bag.MARGIN)*tan(deg_to_rad(fov*.5))/ui.height
+			aim+=(aim-pos).normalized().cross(Vector3.UP).normalized()*aim.distance_to(pos)*offset
 	var a=1.0 if snap else 1.0-exp(-get_process_delta_time()*6.2)
 	cam.position=cam.position.lerp(pos,a)
 	var dest=cam.global_transform.looking_at(aim,Vector3.UP)
 	cam.quaternion=cam.quaternion.slerp(dest.basis.get_rotation_quaternion(),a).normalized()
 	cam.fov=lerpf(cam.fov,fov,a)
-	valley.inside.visible=mode!="create" and (indoors or cam.position.z< -3.29 or abs(cam.position.x)>4.68 or cam.position.z>4.4)
+	valley.inside.visible=mode!="create" and (preview or indoors or cam.position.z< -3.29 or abs(cam.position.x)>4.68 or cam.position.z>4.4)
 	if is_instance_valid(ui.tea_mark):
 		var point=girl.spark.global_position if step==4 else Vector3(-1.68,.82,-1.962)
 		ui.tea_mark.position=cam.unproject_position(point)+Vector2(-178,-45)
@@ -601,7 +614,8 @@ func simulate(dt):
 	elif mode=="walk":
 		notice_time-=dt
 		if notice_time<=0:ui.note("")
-		moving(dt)
+		if trip.panel!="":trip.tick_panel(dt)
+		else:moving(dt)
 		if airborne or trip.target>=0 or trip.panel!="":
 			girl.play_gesture("")
 		if girl.gesture=="wave":
@@ -776,6 +790,20 @@ func review():
 		get_tree().quit(11)
 		return
 	print("CHECK meadow and lamp passed")
+	action("bag")
+	if trip.panel!="bag" or not ui.has_node("item0"):
+		get_tree().quit(15)
+		return
+	action("bag_harvest")
+	forward_time(5)
+	if not trip.previewing() or not valley.inside.visible or girl.visible:
+		get_tree().quit(16)
+		return
+	action("close")
+	if not girl.visible or trip.panel!="":
+		get_tree().quit(17)
+		return
+	print("CHECK backpack and windowsill passed")
 	for player in find_children("*","AudioStreamPlayer",true,false):player.stop()
 	await get_tree().create_timer(.55).timeout
 	get_tree().quit()

@@ -22,6 +22,10 @@
 
 已有档案时，从标题页选择「去小院 · 风铃原野」即可跳过序章。照顾星愿树，种向日葵、蓝铃花或小南瓜，穿过草坡为三位离线邻居点灯。植物生长和院灯状态保存在本机。M 打开地点图，E 互动，H 隐藏或恢复界面。工作区内的 `Media/Videos/Field.mp4` 是场景演示。
 
+**v0.8.1 · 从花圃到书店**　按 B 打开[背包](Media/Screenshots/Backpack.png)，选一块花圃，按 E 播种、浇水和收获。作物离线也会长大。把收获的鲜花插进书店的花瓶，或在窗边摆一个小南瓜。下次打开游戏，窗边仍是你布置的样子。见[试玩步骤](docs/试玩说明.md#从播种到装饰书店)和本地录像 `Media/Videos/Garden.mp4`。
+
+![书店窗边的向日葵](Media/Screenshots/Windowsill.png)
+
 ![风铃原野](Media/Screenshots/Meadow.png)
 
 [看看长大的星愿树和花圃](Media/Screenshots/Yard.png) · [拜访杏桃家](Media/Screenshots/PorchLight.png)

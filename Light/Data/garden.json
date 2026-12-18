@@ -1,9 +1,13 @@
 {
   "plants": [
-    {"id":"plant_sunflower", "name":"向日葵", "model":"sunflower", "growth_seconds":55},
-    {"id":"plant_bluebell", "name":"蓝铃花", "model":"bluebell", "growth_seconds":55},
-    {"id":"plant_pumpkin", "name":"小南瓜", "model":"pumpkin", "growth_seconds":55}
+    {"id":"plant_sunflower", "name":"向日葵", "model":"sunflower", "growth_seconds":55,
+     "seed_id":"seed_sunflower", "item_id":"harvest_sunflower", "description":"把一小片暖黄的阳光，带回书店。"},
+    {"id":"plant_bluebell", "name":"蓝铃花", "model":"bluebell", "growth_seconds":55,
+     "seed_id":"seed_bluebell", "item_id":"harvest_bluebell", "description":"一串淡蓝的小铃铛，挂在细细的花枝上。"},
+    {"id":"plant_pumpkin", "name":"小南瓜", "model":"pumpkin", "growth_seconds":55,
+     "seed_id":"seed_pumpkin", "item_id":"harvest_pumpkin", "description":"圆滚滚的小南瓜，适合摆在窗边的木托上。"}
   ],
+  "crops": {"starting_seeds":3, "seeds_per_harvest":2, "water_seconds":15},
   "plots": ["plot_01", "plot_02", "plot_03"],
   "neighbors": [
     {"id":"xingtao", "name":"杏桃家", "roof":["b13f32","d55c39","f08347"], "flower":"ff9873", "tree":1},

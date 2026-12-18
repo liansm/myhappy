@@ -171,7 +171,7 @@ func test():
 	check(g.mode=="walk" and g.saved and g.valley.village.lit[0] and g.girl.style.jaw==75,"legacy yard and story")
 	await close_game()
 	await enter()
-	check(g.nickname=="林间" and g.prefs.progress.save_version==2 and g.saved and g.valley.village.lit[0],"upgraded profile restored")
+	check(g.nickname=="林间" and g.prefs.progress.save_version==g.prefs.PROGRESS_VERSION and g.saved and g.valley.village.lit[0],"upgraded profile restored")
 	await close_game()
 	Fixture.reset(SLOT)
 	await enter()

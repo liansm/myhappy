@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="点亮 Light"
-config/version="0.8.0"
+config/version="0.8.1"
 config/description="我的雨声手记 · 风铃原野"
 run/main_scene="res://Light.tscn"
 boot_splash/bg_color=Color(0.04,0.065,0.14,1)

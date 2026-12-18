@@ -4,6 +4,11 @@ extends "res://World/Craft.gd"
 const Garden = preload("res://Gameplay/Garden.gd")
 var catalog = Garden.CATALOG.data
 var state
+var save_garden: Callable
+var blossoms=[null,null,null]
+var highlights=[]
+var arrangement
+const WINDOW=Vector3(-1.565,.664,-2.534)
 signal changed
 var NAMES = catalog.neighbors.map(func(home): return home.name)
 var TYPES = catalog.plants.map(func(plant): return plant.name)
@@ -310,11 +315,22 @@ func plot(at):
 	batch(p)
 	var marker=star(p,Vector3(0,.68,0),.158,"*fff284")
 	garden_props.append(marker)
+	var glow=joint(self,at,"HarvestStars")
+	for i in 3:
+		var center=Vector3((i-1)*.37,.14 if i==1 else 0.,.06)
+		var size=.15 if i==1 else .095
+		star(glow,center,size*1.26,"d77e22")
+		star(glow,center+Vector3.BACK*.033,size,"*ffeb7e")
+	batch(glow)
+	glow.visible=false
+	highlights.append(glow)
 
 func sprout(i,kind):
 	var model=catalog.plants[kind].model
 	if plants[i]:plants[i].queue_free()
 	var p=joint(beds[i],Vector3.UP*.245,"Flowers")
+	var heads=joint(p,Vector3.ZERO,"Blossoms")
+	blossoms[i]=heads
 	plants[i]=p
 	plant_ids[i]=kind
 	garden_props[i].visible=false
@@ -326,25 +342,83 @@ func sprout(i,kind):
 		stem(p,a,top,.03,"42894a",.021)
 		for s in [-1,1]:
 			ball(p,a+Vector3(s*.139,h*.48,.036),Vector3(.221,.049,.108),"63993e",8).rotation.z=s*.52
-		if model=="sunflower":
-			for k in 11:
-				var t=k*TAU/11
-				ball(p,top+Vector3(.184*sin(t),.184*cos(t),0),Vector3(.058,.123,.057),"ffce22",8).rotation.z=-t
-			ball(p,top,Vector3(.146,.146,.089),"844221",10)
-		elif model=="bluebell":
-			for k in 4:
-				var offset=Vector3(.092*cos(k*PI),-.129*k,0.)
-				cyl(p,top+offset,.168,.129,"9781ff" if k%2==0 else "81baff",.058,8)
-				ball(p,top+offset-Vector3.UP*.086,.061,"fff4b5",7)
-		else:
-			for k in 7:
-				var t=k*TAU/7
-				ball(p,top+Vector3(sin(t)*.135,0,cos(t)*.135),Vector3(.162,.212,.162),"ff942b",9)
-			stem(p,top,top+Vector3(.07,.32,0),.061,"5a7938",.031)
+		var facing=-.76+.21*sin(j*1.6)
+		flower_head(heads,top,model,facing)
+	batch(heads)
 	batch(p)
 
-func restore(data):
+func flower_head(p,top,model,facing=0.,branch=Vector3.DOWN):
+	var basis=Basis(Vector3.UP,facing)
+	if model=="sunflower":
+		for k in 14:
+			var t=k*TAU/14
+			var tip=basis*Vector3(.18*sin(t),.18*cos(t),0)
+			var petal=ball(p,top+tip,Vector3(.054,.121,.057),"ffcd27" if k%2 else "ffab24",9)
+			petal.quaternion=(basis*Basis(Vector3.BACK,-t)).get_rotation_quaternion()
+		ball(p,top,Vector3(.146,.146,.089),"854025",14).rotation.y=facing
+		for k in 13:
+			var t=k*2.4
+			var r=.028*sqrt(k)
+			var dot_pos=Vector3(sin(t)*r,cos(t)*r,.089*sqrt(1.-r*r/.0213))
+			ball(p,top+basis*dot_pos,.014,"d98b41",6)
+	elif model=="bluebell":
+		for k in 4:
+			var side=1. if k%2 else -1.
+			var base=top+branch*.111*k
+			var tip=base+Vector3(side*(.086+k*.016),.042,0)
+			stem(p,base,tip,.014,"46784b",.01)
+			stem(p,tip,tip-Vector3.UP*.048,.011,"46784b")
+			var bell=tip-Vector3.UP*.151
+			form(p,bell,[[0.,.109,.109],[.024,.101,.101],[.085,.071,.071],[.122,.06,.06],[.134,.011,.011]],"9984f7" if k%2==0 else "78b4fc",14,7,.07)
+			ball(p,bell,.039,"ffde8a",8)
+	else:
+		for k in 9:
+			var t=k*TAU/9
+			ball(p,top+Vector3(sin(t)*.14,0,cos(t)*.14),Vector3(.13,.209,.13),"ff942b" if k%2 else "f58726",14)
+		stem(p,top,top+Vector3(.07,.32,0),.061,"5a7938",.031)
+		ball(p,top+Vector3(-.037,.27,.043),Vector3(.142,.031,.066),"78aa46",12).rotation.z=-.27
+
+func arrange_window():
+	if arrangement:
+		arrangement.visible=false
+		arrangement.queue_free()
+	var p=joint(world.inside,WINDOW,"Windowsill")
+	arrangement=p
+	var model=state.displayed().get("model","")
+	if model=="pumpkin":
+		cyl(p,Vector3.UP*.021,.042,.165,"945241",.192,32)
+		hoop(p,Vector3.UP*.045,.181,.008,"ffc67b")
+		var squash=joint(p,Vector3.UP*.16)
+		squash.scale=Vector3.ONE*.57
+		flower_head(squash,Vector3.ZERO,model)
+		batch(squash)
+		return
+	form(p,Vector3.ZERO,[[0.,.075,.075],[.025,.083,.083],[.13,.119,.119],[.181,.11,.11],[.241,.06,.06],[.29,.053,.053],[.31,.069,.069]],"82c9c4",32,10,.04)
+	cyl(p,Vector3.UP*.296,.004,.054,"345569")
+	for y in [.025,.31]:
+		hoop(p,Vector3.UP*y,.081 if y<.1 else .066,.009,"ffce7c")
+	star(p,Vector3(0,.135,.126),.048,"ffdf92")
+	for side in [-1,1]:
+		star(p,Vector3(.059*side,.137,.111),.016,"ffdf92")
+		ball(p,Vector3(.044*side,.107,.11),.006,"ffdf92",8)
+	if not model.is_empty():
+		var bunch=joint(p,Vector3.UP*.284)
+		bunch.scale=Vector3.ONE*.423
+		for i in 3:
+			var top=[Vector3(-.384,.62,.015),Vector3(.35,.75,.01),Vector3(-.07,1.043,.105)][i]
+			stem(bunch,Vector3.ZERO,top,.025,"407452",.018)
+			for side in [-1,1]:
+				var pos=top*.4+Vector3(.116*side,0,.02)
+				ball(bunch,pos,Vector3(.174,.054,.083),"75b554",10).rotation.z=side*.61
+			flower_head(bunch,top,model,[-.18,.24,.06][i],-top.normalized())
+		batch(bunch)
+		lamp(p,Vector3(0,.60,.34),"ffdfae",.28,.85)
+	batch(p)
+
+func restore(data,writer: Callable):
+	save_garden=writer
 	state=Garden.new(data)
+	arrange_window()
 	for i in catalog.neighbors.size():
 		set_lit(i,state.is_lit(catalog.neighbors[i].id))
 	for i in catalog.plots.size():
@@ -356,13 +430,43 @@ func restore(data):
 func visit():
 	if state.visit(Time.get_unix_time_from_system()):changed.emit()
 
+# Commit a private copy first. A failed write must leave both the scene and inventory intact.
+func commit(next):
+	if save_garden.call(next.data)!=OK:return false
+	state=next
+	return true
+
 func sow(i,kind):
 	if kind<0 or kind>=catalog.plants.size():return false
-	if not state.sow(catalog.plots[i],catalog.plants[kind].id,Time.get_unix_time_from_system()):return false
-	changed.emit()
+	var next=Garden.new(state.data.duplicate(true))
+	if not next.sow(catalog.plots[i],catalog.plants[kind].id,Time.get_unix_time_from_system()) or not commit(next):return false
 	sprout(i,kind)
-	plants[i].scale=Vector3.ONE*.06
+	update_age(0.,true)
 	sparkles(land.layout.plots[i]+Vector3.UP*.32,false)
+	return true
+
+func tend(i,harvesting):
+	var next=Garden.new(state.data.duplicate(true))
+	var plot=catalog.plots[i]
+	var now=Time.get_unix_time_from_system()
+	if harvesting:
+		if not next.harvest(plot,now) or not commit(next):return false
+		plants[i].visible=false
+		plants[i].queue_free()
+		plants[i]=null
+		blossoms[i]=null
+		plant_ids[i]=-1
+		garden_props[i].visible=true
+	else:
+		if not next.water_crop(plot,now) or not commit(next):return false
+	update_age(0.,true)
+	sparkles(land.layout.plots[i]+Vector3.UP*(.53 if harvesting else 1.1),not harvesting)
+	return true
+
+func decorate(item):
+	var next=Garden.new(state.data.duplicate(true))
+	if not next.decorate(item) or not commit(next):return false
+	arrange_window()
 	return true
 
 func light_gate(i):
@@ -403,9 +507,18 @@ func update_age(dt,snap=false):
 		fruit[j].rotation.z=.14*sin(tick_time*1.37+j)
 	for j in 3:
 		if plants[j]:
-			var target=.36+.64*state.growth(catalog.plots[j],now)
-			plants[j].scale=Vector3.ONE*(target if snap else lerpf(plants[j].scale.y,target,1.-exp(-dt*3.)))
+			var t=state.growth(catalog.plots[j],now)
+			var low=catalog.plants[plant_ids[j]].model=="pumpkin"
+			var height=lerpf(.66 if low else .25,1.,smoothstep(0.,.93,t))
+			plants[j].scale=Vector3(.80+.2*t,height,.80+.2*t)
+			blossoms[j].visible=t>=.65
+			highlights[j].visible=t>=1.
+			highlights[j].position.y=(.99 if low else 1.93)+.07*sin(tick_time*2.+j)
+			if highlights[j].visible:
+				var cam=get_viewport().get_camera_3d()
+				if cam:highlights[j].look_at(cam.global_position,Vector3.UP,true)
 		else:
+			highlights[j].visible=false
 			garden_props[j].rotation.y=sin(tick_time*1.55)
 			garden_props[j].position.y=.67+.092*sin(tick_time*2.+j)
 		if lit[j]:

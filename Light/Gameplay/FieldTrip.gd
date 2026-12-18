@@ -11,6 +11,10 @@ var target=-1
 var near=-1
 var panel=""
 var seed_page=0
+var bag=preload("res://UI/Backpack.gd").new()
+var selected=0
+var last_category="bag"
+var plot_timer=0.
 var action_button
 var map_button
 var water_delay=0.
@@ -37,7 +41,7 @@ func start():
 	village.visit()
 	g.refresh()
 	g.compose(true)
-	g.note("右边是花圃，左边是星愿树。打开地图可以去邻居家。")
+	g.note("打开背包，选一粒种子去花圃。左边是星愿树。")
 
 func cancel():
 	settle_time=0.
@@ -49,7 +53,18 @@ func reset():
 	panel=""
 	near=-1
 
+func previewing():
+	return panel=="harvest"
+
+func free_bed():
+	return not g.indoors and near in [1,2,3] and village.plant_ids[near-1]<0
+
 func attach():
+	if panel in ["bag","harvest"]:
+		ui.clear()
+		bag.render(ui,self)
+		return
+	ui.button("bag","背包" if OS.has_feature("mobile") else "背包  B",337,29,110,51,false,18)
 	map_button=ui.button("map","原野地图",182,29,141,51,false,18)
 	action_button=ui.button("interact","",ui.width*.5-135,ui.height-193,270,63,true,21)
 	action_button.visible=false
@@ -88,7 +103,8 @@ func update(dt):
 		g.girl.rotation.y=lerp_angle(g.girl.rotation.y,facing,1.-exp(-dt*6.))
 	if panel!="" or not is_instance_valid(action_button):return
 	if g.indoors:
-		action_button.visible=false
+		action_button.visible=target==-1 and not g.auto_go and here().distance_to(Vector2(village.WINDOW.x,village.WINDOW.z))<2.25
+		action_button.text="装饰书店窗边"
 		ui.road_button.text="停下来" if target!=-1 or g.auto_go else ("去小院" if g.got==4 else "沿路走")
 		return
 	var pos=here()
@@ -107,8 +123,24 @@ func update(dt):
 	if near==0:
 		action_button.text="星愿树   ·   浇水" if water_delay<=0. else "星愿树   ·   喝饱啦"
 	elif near>0 and near<=3:
-		var crop=village.plant_ids[near-1]
-		action_button.text="种下种子" if crop<0 else "看看"+village.TYPES[crop]
+		var i=near-1
+		var kind=village.plant_ids[i]
+		if kind<0:
+			action_button.text="种下种子"
+		else:
+			var plot=village.catalog.plots[i]
+			var garden=village.state
+			var now=Time.get_unix_time_from_system()
+			var left=ceili(garden.remaining(plot,now))
+			var label=village.TYPES[kind]
+			if left==0:
+				if target==-1:ui.goal.text="花圃 %d    ·    %s成熟了" % [near,label]
+				action_button.text="收获   ·   "+label
+			else:
+				var watered=garden.data.plants[plot].get("watered",false)
+				var step=garden.STAGES[garden.stage(plot,now)]
+				if target==-1:ui.goal.text="花圃 %d    ·    %s    ·    %d 秒后成熟" % [near,step,left]
+				action_button.text=label+("   ·   已浇水" if watered else "   ·   浇水")
 	elif near>=4:
 		var i=near-4
 		action_button.text=village.NAMES[i]+("   ·   灯已点亮" if village.lit[i] else "   ·   点亮院灯")
@@ -116,7 +148,16 @@ func update(dt):
 		ui.road_button.text="停下来" if target!=-1 else ("去点灯" if lit<3 else "回小院")
 
 func interact():
-	if g.indoors or near==-1:return
+	if g.airborne or target!=-1:return
+	if g.indoors:
+		if action_button.visible:
+			var current=village.state.data.window_item
+			var kind=village.catalog.plants.find_custom(func(p):return p.item_id==current)
+			if kind>=0:selected=kind
+			show_panel("harvest")
+		return
+	near=find_near()
+	if near==-1:return
 	match near:
 		0:
 			if water_delay>0.:
@@ -128,10 +169,30 @@ func interact():
 			g.chime.play()
 			g.note("给星愿树浇了水，枝头的星星在轻轻晃动。")
 		1,2,3:
-			if village.plant_ids[near-1]<0:show_panel("seeds")
+			var i=near-1
+			var kind=village.plant_ids[i]
+			if kind<0:
+				show_panel("seeds")
+				return
+			var plot=village.catalog.plots[i]
+			var garden=village.state
+			var now=Time.get_unix_time_from_system()
+			var harvest=garden.remaining(plot,now)<=0.
+			var label=village.TYPES[kind]
+			if not harvest and garden.data.plants[plot].get("watered",false):
+				g.note(label+"已经浇过水了。离开时也会生长，成熟后不会枯萎。")
+				return
+			if not village.tend(i,harvest):
+				g.note("操作未保存，请重试。")
+				return
+			selected=kind
+			if harvest:
+				last_category="harvest"
+				g.note("%s × 1，种子 × %d。打开背包，装饰书店窗边吧。" % [label,village.catalog.crops.seeds_per_harvest])
 			else:
-				var name_=village.TYPES[village.plant_ids[near-1]]
-				g.note(name_+("还在慢慢长大。" if village.state.growth(village.catalog.plots[near-1],Time.get_unix_time_from_system())<.99 else "长大啦。风吹过来，叶子轻轻响。"))
+				g.note(label+"喝饱了水，最多能提前 %d 秒成熟。" % village.catalog.crops.water_seconds)
+			g.girl.play_gesture("nod")
+			g.chime.play()
 		_:
 			var i=near-4
 			if village.lit[i]:
@@ -143,12 +204,59 @@ func interact():
 			g.note("你为"+village.NAMES[i]+"留了一盏灯，窗子也亮起来了。")
 
 func show_panel(kind):
-	seed_page=0
+	var was_bag=panel in ["bag","harvest"]
 	panel=kind
+	get_tree().quit_on_go_back=panel==""
+	bag.feedback=""
+	seed_page=0
+	if panel in ["bag","harvest"]:
+		near=find_near()
+		seed_page=floori(selected/3.)
+		last_category=panel
 	g.stick_pos=Vector2.ZERO;g.stick_id=-2;g.look_id=-2
 	g.velocity=Vector3.ZERO;g.footspeed=0.
 	g.auto_go=false
 	cancel()
+	g.refresh()
+	if was_bag or panel in ["bag","harvest"]:g.compose(true)
+
+func tick_panel(dt):
+	if panel!="bag":return
+	plot_timer-=dt
+	if plot_timer<=0.:
+		plot_timer=.25
+		bag.update_plots(village)
+
+func plant_here(kind):
+	if g.airborne or not free_bed():return
+	var planted=village.sow(near-1,kind)
+	show_panel("")
+	if not planted:
+		g.note("种植未保存，请检查种子数量后重试。")
+		return
+	selected=kind
+	last_category="bag"
+	g.note("种下了"+village.TYPES[kind]+"。浇水可以让它更快成熟。")
+	g.chime.play()
+
+func use_item():
+	var plant=village.catalog.plants[selected]
+	if panel=="bag":
+		if village.state.count(plant.seed_id)<1:return
+		if free_bed():
+			plant_here(selected)
+		elif village.plant_ids.has(-1):
+			show_panel("")
+			navigate(2)
+		return
+	var take=village.state.data.window_item==plant.item_id
+	var old=village.state.displayed()
+	if not village.decorate("" if take else plant.item_id):
+		bag.feedback="操作未保存，请重试。"
+	else:
+		bag.feedback=plant.name+"已放回背包。" if take else "窗边摆好了"+plant.name+"。"
+		if not take and not old.is_empty():bag.feedback+=old.name+"已放回背包。"
+		g.chime.play()
 	g.refresh()
 
 func overlay():
@@ -160,16 +268,7 @@ func overlay():
 	var cx=ui.width*.5
 	var cy=ui.height*.5
 	if panel=="seeds":
-		ui.panel(cx-376,cy-152,752,304,"122846f9","e7ecff77",30)
-		ui.text("想在这里种下什么？",cx-290,cy-119,580,60,29,ui.GOLD,true)
-		var first=seed_page*3
-		var amount=mini(village.TYPES.size()-first,3)
-		for offset in amount:
-			var i=first+offset
-			ui.button("seed"+str(i),village.TYPES[i],cx-102+(offset-(amount-1)*.5)*220,cy-24,204,72,true,23)
-		ui.button("close","下次再种",cx-92,cy+76,184,51,false,18)
-		if seed_page>0:ui.button("prev_seeds","<",cx-318,cy+76,88,51,false,23)
-		if first+amount<village.TYPES.size():ui.button("next_seeds",">",cx+230,cy+76,88,51,false,23)
+		bag.picker(ui,self)
 		return
 	ui.panel(cx-466,cy-318,932,636,"102944fa","ffe6ae99",35)
 	ui.sparkle(cx-410,cy-263,15)
@@ -191,14 +290,40 @@ func overlay():
 		ui.button("travel"+str(i),title,pt.x-94,pt.y-32,188,64,i in [3,4,5] and not village.lit[i-3],20)
 	ui.text("途中随时可以自己走。靠近花圃、树和院灯时，点击提示"+("。" if OS.has_feature("mobile") else "或按 E。"),cx-410,cy+240,820,48,18,"f2e7d0",true)
 
+func handle_panel(id):
+	bag.feedback=""
+	if id=="close":
+		show_panel("")
+	elif panel=="map" and id.begins_with("travel"):
+		show_panel("")
+		navigate(id.right(1).to_int())
+	elif id in ["prev_seeds","next_seeds"]:
+		seed_page=clampi(seed_page+(1 if id=="next_seeds" else -1),0,ceili(village.TYPES.size()/3.)-1)
+		selected=seed_page*3
+		g.refresh()
+	elif panel=="seeds" and id.begins_with("seed"):
+		plant_here(id.trim_prefix("seed").to_int())
+	elif panel in ["bag","harvest"]:
+		if id=="bag_seeds":show_panel("bag")
+		elif id=="bag_harvest":show_panel("harvest")
+		elif id=="use_item":use_item()
+		elif id.begins_with("item"):
+			selected=id.trim_prefix("item").to_int()
+			g.refresh()
+		elif id.begins_with("plot") and panel=="bag":
+			show_panel("")
+			navigate(2,id.right(1).to_int())
+
 func handle(id):
+	if panel!="":
+		handle_panel(id)
+		return true
 	match id:
 		"yard":start()
 		"map":show_panel("map")
-		"close":show_panel("")
-		"prev_seeds","next_seeds":
-			seed_page=clampi(seed_page+(1 if id=="next_seeds" else -1),0,ceili(village.TYPES.size()/3.)-1)
-			g.refresh()
+		"bag":
+			if g.airborne:g.settle_jump()
+			show_panel(last_category)
 		"interact":interact()
 		"auto":
 			if target!=-1:
@@ -210,17 +335,7 @@ func handle(id):
 				return true
 			var next=village.lit.find(false)
 			navigate(0 if next==-1 else 3+next)
-		_:
-			if id.begins_with("travel"):
-				show_panel("")
-				navigate(id.right(1).to_int())
-			elif id.begins_with("seed") and panel=="seeds" and near in [1,2,3]:
-				var kind=id.trim_prefix("seed").to_int()
-				if not village.sow(near-1,kind):return true
-				show_panel("")
-				g.note("种下了"+village.TYPES[kind]+"。离开的时候，它也会慢慢长大。")
-				g.chime.play()
-			else:return false
+		_:return false
 	return true
 
 func build_grid():
@@ -241,13 +356,19 @@ func build_grid():
 		if end.x>=start.x and end.y>=start.y:
 			grid.fill_solid_region(Rect2i(start,end-start+Vector2i.ONE),true)
 
-func navigate(index):
+func navigate(index,bed=-1):
 	if not grid:build_grid()
 	var origin=Vector2i((here()*2.).round())
 	var goal=STOPS[index]
 	if index==2:
-		var empty=village.plant_ids.find(-1)
-		if empty>0:goal=Vector2(layout.plot_stops[empty].x,layout.plot_stops[empty].z)
+		if bed<0:bed=village.plant_ids.find(-1)
+		if bed<0:
+			var now=Time.get_unix_time_from_system()
+			for i in village.catalog.plots.size():
+				if village.state.remaining(village.catalog.plots[i],now)==0.:
+					bed=i
+					break
+		if bed>=0:goal=Vector2(layout.plot_stops[bed].x,layout.plot_stops[bed].z)
 	var best=100.
 	var start=origin
 	for j in range(-2,3):
@@ -277,7 +398,10 @@ func steer(dt):
 		arrival=destination
 		settle_time=1.4
 		g.velocity=Vector3.ZERO
-		g.note("到了，"+STOP_NAMES[destination]+"。")
+		if destination==2:
+			g.note("到花圃了。走近花圃，点下方按钮就能照料它。")
+		else:
+			g.note("到了，"+STOP_NAMES[destination]+"。")
 		return Vector3.ZERO
 	var delta=route[0]-here()
 	var direction=Vector3(delta.x,0.,delta.y).normalized()

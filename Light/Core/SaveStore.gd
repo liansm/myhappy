@@ -5,7 +5,8 @@ const OLD_PLANTS = ["plant_sunflower", "plant_bluebell", "plant_pumpkin"]
 const OLD_HOMES = ["xingtao", "qinghe", "ziteng"]
 const OLD_PLOTS = ["plot_01", "plot_02", "plot_03"]
 const Profile = preload("res://Core/CharacterProfile.gd")
-const PROGRESS_VERSION = 2
+const Garden = preload("res://Gameplay/Garden.gd")
+const PROGRESS_VERSION = 3
 const SETTINGS_VERSION = 1
 
 var progress: Dictionary
@@ -45,7 +46,7 @@ func _progress_from(old: ConfigFile) -> Dictionary:
 	var garden = {
 		"started_at": old.get_value("garden", "start", 0.0),
 		"care": old.get_value("garden", "care", 0.0),
-		"plants": {}, "lamps": {}
+		"plants": {}, "lamps": {}, "bag": Garden.starter_bag(), "window_item": ""
 	}
 	for i in OLD_PLOTS.size():
 		var kind = int(old.get_value("garden", "plant%d" % i, -1))
@@ -88,8 +89,12 @@ func _load(kind: String, initial: Dictionary) -> Dictionary:
 		# Upgrade v0.7 in memory. The original remains available until a successful save.
 		var version = PROGRESS_VERSION if kind == "progress" else SETTINGS_VERSION
 		if kind == "progress" and record.get("save_version") == 1:
-			record.save_version = PROGRESS_VERSION
+			record.save_version = 2
 			record.character = {}
+		if kind == "progress" and record.get("save_version") == 2 and record.get("garden") is Dictionary:
+			record.save_version = PROGRESS_VERSION
+			record.garden.bag = Garden.starter_bag()
+			record.garden.window_item = ""
 		if record.has("save_version") and record.save_version != version:
 			break # Don't roll a newer save back to an older backup.
 		if not _valid(kind, record):
@@ -135,10 +140,7 @@ func _valid(kind: String, record: Dictionary) -> bool:
 	for key in ["started_at", "care"]:
 		if typeof(garden.get(key)) not in [TYPE_FLOAT, TYPE_INT] or garden[key] < 0:
 			return false
-	for crop in garden.plants.values():
-		if not (crop is Dictionary and crop.get("id") is String and typeof(crop.get("planted_at")) in [TYPE_FLOAT, TYPE_INT]):
-			return false
-	return true
+	return Garden.valid_items(garden)
 
 func has_legacy_progress() -> bool:
 	var garden = progress.garden
@@ -155,6 +157,15 @@ func save_character(label: String, selected: int, outfit: int, looks: Array) -> 
 	next.appearance = {"active": selected}
 	for i in looks.size():
 		next.appearance["slot%d" % i] = looks[i].duplicate()
+	var error = _write("progress", next)
+	if error == OK:
+		progress = next
+	return error
+
+# Debits, harvests and the windowsill must reach disk together before updating the scene.
+func save_garden(garden: Dictionary) -> Error:
+	var next = progress.duplicate()
+	next.garden = garden
 	var error = _write("progress", next)
 	if error == OK:
 		progress = next
