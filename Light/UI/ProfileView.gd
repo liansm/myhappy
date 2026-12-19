@@ -14,7 +14,7 @@ static func steps(ui, x, y, active):
 		var left = x + i * 121
 		var col = ui.GOLD if i <= active else "a1b3ce"
 		if i > 0: ui.panel(left-28, y+15, 22, 1, "627796", "00000000", 0)
-		ui.text("%02d  %s" % [i+1, ["形象","捏脸","取名","确认"][i]], left, y, 84, 32, 17, col, true)
+		ui.text("%02d  %s" % [i+1, [ui.t("形象"),ui.t("捏脸"),ui.t("取名"),ui.t("确认")][i]], left, y, 84, 32, 17, col, true)
 		if i == active: ui.panel(left+16, y+36, 53, 3, ui.GOLD, "00000000", 2)
 
 func render(ui, flow):
@@ -26,39 +26,39 @@ func render(ui, flow):
 	var x = ui.width - 566.
 	var y = (ui.height-696.)*.5
 	ui.preview(x)
-	ui.button("cancel_create", "返回标题" if flow.stage=="profile" else "取消", 41, 36, 132, 53, false, 19)
+	ui.button("cancel_create", ui.t("返回标题") if flow.stage=="profile" else ui.t("取消"), 41, 36, 132, 53, false, 19)
 	ui.panel(x,y,524,696,"0e1d38f7","bbcfea9e",32)
 	if flow.stage != "profile":
 		steps(ui,x+37,y+27,["pick","face","name","confirm"].find(flow.stage))
 	else:
 		ui.sparkle(x+43,y+46,13)
-		ui.text("我的角色档案",x+70,y+22,360,48,25,ui.GOLD)
+		ui.text(ui.t("我的角色档案"),x+70,y+22,360,48,25,ui.GOLD)
 	match flow.stage:
 		"pick": pick(ui,flow,x,y)
 		"name": naming(ui,flow,x,y)
 		"confirm", "profile": summary(ui,flow,x,y)
 
 func pick(ui,flow,x,y):
-	ui.text("选择你的形象",x+32,y+85,455,59,32,ui.PAPER)
-	ui.text("任选一种造型，下一步可以自由捏脸。",x+34,y+143,450,34,18,"c4d1e4")
+	ui.text(ui.t("选择你的形象"),x+32,y+85,455,59,32,ui.PAPER)
+	ui.text(ui.t("任选一种造型，下一步可以自由捏脸。"),x+34,y+143,450,34,18,"c4d1e4")
 	for i in 3:
 		var left = x+32+i*157
 		var b = ui.button("avatar_"+str(i),"",left,y+199,146,198)
 		b.name = "Avatar%d"%i
 		frames.append(b)
 		portrait(ui,flow.game.drafts[i],left+6,y+205)
-		ui.text("造型  %02d"%(i+1),left,y+346,146,45,18,ui.WHITE,true)
-	ui.text("初始服装",x+33,y+418,246,48,22,ui.PAPER)
+		ui.text(ui.t("造型  %02d")%(i+1),left,y+346,146,45,18,ui.WHITE,true)
+	ui.text(ui.t("初始服装"),x+33,y+418,246,48,22,ui.PAPER)
 	for i in 3:
 		var left=x+32+i*157
 		var b=ui.button("outfit_"+str(i),"",left,y+477,146,64)
 		b.name = "Outfit%d"%i
 		frames.append(b)
 		ui.panel(left+17,y+497,24,24,HUES[i],"fff6dcc1",12)
-		ui.text(Profile.CLOTHES[i],left+46,y+477,86,64,19,ui.WHITE,true)
+		ui.text(ui.t(Profile.CLOTHES[i]),left+46,y+477,86,64,19,ui.WHITE,true)
 	highlight(ui, flow.game.selected, flow.outfit)
 	ui.panel(x+32,y+568,460,1,"ffffff32","00000000",0)
-	ui.button("customize","下一步   ·   捏脸",x+32,y+596,460,65,true,22)
+	ui.button("customize",ui.t("下一步   ·   捏脸"),x+32,y+596,460,65,true,22)
 
 func highlight(ui, selected, outfit):
 	for i in frames.size():
@@ -99,13 +99,13 @@ func portrait(ui, look, x, y):
 	ui.place(photo,x,y,134,139)
 
 func naming(ui,flow,x,y):
-	ui.text("写下你的名字",x+34,y+89,455,58,32,ui.PAPER)
-	var prompt = "名字会出现在故事和角色档案里。"
-	if flow.legacy: prompt = "已找回原有进度。取个名字，继续这段旅程。"
+	ui.text(ui.t("写下你的名字"),x+34,y+89,455,58,32,ui.PAPER)
+	var prompt = ui.t("名字会出现在故事和角色档案里。")
+	if flow.legacy: prompt = ui.t("已找回原有进度。取个名字，继续这段旅程。")
 	ui.text(prompt,x+35,y+148,465,43,18,"c4d1e4")
 	input = LineEdit.new()
 	input.name = "CharacterName"
-	input.placeholder_text = "输入角色名"
+	input.placeholder_text = ui.t("输入角色名")
 	input.text = flow.nickname
 	input.caret_column = input.text.length()
 	input.virtual_keyboard_enabled = true
@@ -132,18 +132,19 @@ func naming(ui,flow,x,y):
 		ui.picked.emit("check_name"))
 	update_name(flow,input.text)
 	ui.panel(x+34,y+375,455,1,"ffffff32","00000000",0)
-	ui.text("名字灵感",x+34,y+396,240,46,21,ui.PAPER)
-	var shuffle = ui.button("suggest","换一个",x+379,y+395,114,46,false,17)
+	ui.text(ui.t("名字灵感"),x+34,y+396,240,46,21,ui.PAPER)
+	var suggestions = SUGGESTIONS.map(ui.t)
+	var shuffle = ui.button("suggest",ui.t("换一个"),x+379,y+395,114,46,false,17)
 	shuffle.pressed.connect(func():
-		var options = SUGGESTIONS.duplicate()
+		var options = suggestions.duplicate()
 		options.erase(input.text)
 		set_name_text(flow,options.pick_random()))
 	for i in 3:
-		var option = SUGGESTIONS[i]
+		var option = suggestions[i]
 		var b=ui.button("suggest",option,x+32+157*i,y+470,146,58,false,20)
 		b.pressed.connect(set_name_text.bind(flow,option))
-	ui.button("previous","上一步",x+32,y+596,149,65,false,20)
-	ui.button("check_name","预览角色",x+195,y+596,297,65,true,22)
+	ui.button("previous",ui.t("上一步"),x+32,y+596,149,65,false,20)
+	ui.button("check_name",ui.t("预览角色"),x+195,y+596,297,65,true,22)
 	if not OS.has_feature("mobile"): input.grab_focus()
 
 func set_name_text(flow,value):
@@ -156,9 +157,9 @@ func update_name(flow,value):
 	count.text="%d / %d" % [value.strip_edges().length(),Profile.MAX_NAME]
 	flow.error=Profile.name_error(value) if not value.is_empty() else ""
 	if flow.error.is_empty():
-		feedback.text="可用汉字、英文字母或数字"
+		feedback.text=flow.game.ui.t("可用汉字、英文字母或数字")
 		feedback.add_theme_color_override("font_color",Color("c1d0e5"))
-	else: show_error(flow.error)
+	else: show_error(flow.game.ui.t(flow.error))
 
 func show_error(message):
 	feedback.text=message
@@ -166,23 +167,23 @@ func show_error(message):
 
 func summary(ui,flow,x,y):
 	var profile = flow.stage == "profile"
-	var name_title = "雨 声 手 记" if profile else "准 备 好 了 吗"
+	var name_title = ui.t("雨 声 手 记") if profile else ui.t("准 备 好 了 吗")
 	ui.sparkle(x+262,y+137,23)
 	ui.text(name_title,x+20,y+164,484,44,19,ui.GOLD,true)
 	ui.text(flow.nickname,x+21,y+219,482,72,35,ui.PAPER,true)
 	ui.panel(x+42,y+324,440,1,"ffffff34","00000000",0)
-	var labels=["人物形象","当前服装","旅程"]
-	var values=["造型  %02d"%(flow.game.selected+1),Profile.CLOTHES[flow.outfit],"风铃原野" if flow.destination=="yard" else ("已点亮星星" if flow.game.saved else "雨中的书店")]
+	var labels=[ui.t("人物形象"),ui.t("当前服装"),ui.t("旅程")]
+	var values=[ui.t("造型  %02d")%(flow.game.selected+1),ui.t(Profile.CLOTHES[flow.outfit]),ui.t("风铃原野") if flow.destination=="yard" else (ui.t("已点亮星星") if flow.game.saved else ui.t("雨中的书店"))]
 	for i in 3:
 		var top=y+338+i*60
 		ui.text(labels[i],x+55,top,178,55,20,"b7cae5")
 		var value=ui.text(values[i],x+214,top,250,55,21,ui.WHITE)
 		value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	ui.panel(x+42,y+528,440,1,"ffffff34","00000000",0)
-	feedback=ui.text("角色与进度保存在本机",x+30,y+540,464,44,17,"cad6e6",true)
+	feedback=ui.text(ui.t("角色与进度保存在本机"),x+30,y+540,464,44,17,"cad6e6",true)
 	if profile:
-		ui.button("choose","换装与捏脸",x+32,y+596,233,65,true,20)
-		ui.button("name_character","修改名字",x+278,y+596,214,65,false,20)
+		ui.button("choose",ui.t("换装与捏脸"),x+32,y+596,233,65,true,20)
+		ui.button("name_character",ui.t("修改名字"),x+278,y+596,214,65,false,20)
 	else:
-		ui.button("previous","上一步",x+32,y+596,149,65,false,20)
-		ui.button("confirm_character","保存修改" if flow.editing else "确认并进入",x+195,y+596,297,65,true,22)
+		ui.button("previous",ui.t("上一步"),x+32,y+596,149,65,false,20)
+		ui.button("confirm_character",ui.t("保存修改") if flow.editing else ui.t("确认并进入"),x+195,y+596,297,65,true,22)

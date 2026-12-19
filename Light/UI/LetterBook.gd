@@ -50,14 +50,14 @@ func render(ui, trip):
 	var y = ui.height*.5-321
 	ui.panel(x, y, 1066, 642, "102942fa", "e5c38e", 34)
 	ui.sparkle(x+47, y+55, 15)
-	ui.text("邻里来信", x+74, y+20, 175, 66, 30, ui.GOLD)
+	ui.text(ui.t("邻里来信"), x+74, y+20, 152, 66, 30, ui.GOLD)
 	ui.text("%d / %d" % [state.letter_count(), homes.size()*plants.size()],x+226,y+28,102,54,20,MINT)
 	for i in homes.size():
 		var info = state.LETTERS.data[homes[i].id]
-		var name_ = "%s   %d / %d" % [info.author,state.letter_count(homes[i].id),plants.size()]
+		var name_ = "%s   %d / %d" % [ui.t(info.author),state.letter_count(homes[i].id),plants.size()]
 		ui.button("neighbor"+str(i), name_, x+342+i*171, y+28, 155, 53, i==home_index, 19)
-	ui.button("close","返回",x+908,y+28,120,53,false,19)
-	ui.text("送给"+sender.author+"的礼物",x+41,y+112,323,49,23,ui.WHITE)
+	ui.button("close",ui.t("返回"),x+908,y+28,120,53,false,19)
+	ui.text(ui.t("送给%s的礼物")%ui.t(sender.author),x+41,y+112,323,49,23,ui.WHITE)
 	for i in plants.size():
 		var p = plants[i]
 		var top = y+176+i*126
@@ -73,13 +73,13 @@ func render(ui, trip):
 		icon.model=p.model
 		ui.place(icon,x+51,top+16,96,96)
 		icon.scale=Vector2.ONE*.83
-		ui.text(p.name,x+148,top+13,179,42,22,ui.WHITE)
+		ui.text(ui.t(p.name),x+148,top+13,179,42,22,ui.WHITE)
 		var received = state.received(home.id,p.item_id)
-		var tag = "查看回信" if received else "背包  × "+str(state.count(p.item_id))
+		var tag = ui.t("查看回信") if received else ui.t("背包  × ")+str(state.count(p.item_id))
 		ui.text(tag,x+148,top+56,186,37,18,MINT if received else ui.GOLD)
 		if received:ui.sparkle(x+329,top+36,10)
 	var complete = state.letter_count(home.id)==plants.size()
-	var caption = "书店窗边已挂上"+sender.author+"的信封" if complete else "集齐三封信，窗边会挂上彩色信封"
+	var caption = ui.t("书店窗边已挂上%s的信封")%ui.t(sender.author) if complete else ui.t("集齐三封信，窗边会挂上彩色信封")
 	ui.text(caption,x+34,y+565,329,44,17,MINT if complete else "c7d9e9",true)
 	var px=x+389
 	var py=y+109
@@ -93,46 +93,46 @@ func render(ui, trip):
 	stamp.rotation=.074
 	if state.received(home.id,plant.item_id):
 		var note=sender.replies[plant.item_id]
-		write(ui,note.title,px+43,py+32,407,30,RUST)
-		write(ui,trip.g.nickname+"，见字好。",px+44,py+107,378,21)
-		var body=note.body.split("\n")
+		write(ui,ui.t(note.title),px+43,py+32,407,30,RUST)
+		write(ui,ui.t("%s，见字好。")%trip.g.nickname,px+44,py+107,378,21)
+		var body=ui.t(note.body).split("\n")
 		for i in body.size():
 			write(ui,body[i],px+44,py+166+i*42,555,22)
-		write(ui,"风铃原野    ·    "+sender.author,px+387,py+345,219,20,RUST,true)
+		write(ui,ui.t("风铃原野    ·    %s")%ui.t(sender.author),px+300,py+345,306,19,RUST,true)
 		ui.panel(px+35,py+401,572,59,"f1dfb9","e0c69b",13)
 		var seed_name=state.kinds[sender.return_plant].name
-		write(ui,"随信收到   "+seed_name+"种子  × 1",px+39,py+410,565,21,"4a6350",true)
+		write(ui,ui.t("随信收到   %s种子  × 1")%ui.t(seed_name),px+39,py+410,565,21,"4a6350",true)
 		return
-	write(ui,"来自"+sender.author+"的便笺",px+43,py+36,425,29,RUST)
-	var lines = sender.intro.split("\n")
+	write(ui,ui.t("来自%s的便笺")%ui.t(sender.author),px+43,py+36,425,29,RUST)
+	var lines = ui.t(sender.intro).split("\n")
 	for i in lines.size():
 		write(ui,lines[i],px+44,py+177+i*43,563,22)
 	ui.panel(px+43,py+290,552,2,"dbbf8d","00000000",1)
 	var id = "visit_home"
-	var title = "前往"+home.name
-	var hint = "到院门口点亮院灯，再送出礼物。"
+	var title = ui.t("前往%s")%ui.t(home.name)
+	var hint = ui.t("到院门口点亮院灯，再送出礼物。")
 	if state.count(plant.item_id)==0:
 		id = "get_crop"
 		if state.data.window_item==plant.item_id:
-			title = "看看书店窗边"
-			hint = plant.name+"正在窗边展示，可以先把它取回背包。"
+			title = ui.t("看看书店窗边")
+			hint = ui.t("%s正在窗边展示，可以先把它取回背包。")%ui.t(plant.name)
 		else:
-			title = "前往花圃"
-			hint = "先在花圃收获"+plant.name+"，再来送礼吧。"
+			title = ui.t("前往花圃")
+			hint = ui.t("先在花圃收获%s，再来送礼吧。")%ui.t(plant.name)
 	elif trip.at_home(home_index):
 		if not state.is_lit(home.id):
 			id = "light_home"
-			title = "点亮院灯"
+			title = ui.t("点亮院灯")
 		else:
 			id = "offer_gift"
-			title = "送给"+sender.author
-			hint = "从背包里送出一份"+plant.name+"，会收到一封回信。"
+			title = ui.t("送给%s")%ui.t(sender.author)
+			hint = ui.t("从背包里送出一份%s，会收到一封回信。")%ui.t(plant.name)
 	elif state.is_lit(home.id):
-		hint = "带一份"+plant.name+"去院门口，亲手交给"+sender.author+"。"
+		hint = ui.t("带一份%s去院门口，亲手交给%s。")%[ui.t(plant.name),ui.t(sender.author)]
 	if confirming:
-		hint = "送出 1 份"+plant.name+"后无法取回。"
-		ui.button("cancel_gift","再想想",px+44,py+390,196,66,false,21)
-		ui.button("send_gift","确认送出  ·  "+plant.name,px+255,py+390,342,66,false,21)
+		hint = ui.t("送出 1 份%s后无法取回。")%ui.t(plant.name)
+		ui.button("cancel_gift",ui.t("再想想"),px+44,py+390,196,66,false,21)
+		ui.button("send_gift",ui.t("确认送出  ·  %s")%ui.t(plant.name),px+255,py+390,342,66,false,21)
 	else:
 		ui.button(id,title,px+44,py+390,553,66,false,22)
 	write(ui,error if error else hint,px+35,py+322,572,19,RUST,true)

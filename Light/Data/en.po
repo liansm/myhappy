@@ -1,0 +1,1210 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Light\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: UI/Screen.gd
+msgid "语言  ·  EN"
+msgstr "Language"
+
+#: UI/Screen.gd
+msgid "返回标题"
+msgstr "Main menu"
+
+#: UI/Screen.gd
+msgid "音乐"
+msgstr "Music"
+
+#: UI/Screen.gd
+msgid "开声音"
+msgstr "Unmute"
+
+#: UI/Screen.gd
+msgid "静音"
+msgstr "Mute"
+
+#: UI/Screen.gd
+msgid "画质  ·  %s"
+msgstr "Quality · %s"
+
+#: UI/Screen.gd
+msgid "窗边冥想"
+msgstr "Meditate"
+
+#: UI/Screen.gd
+msgid "在雨声里，写下自己的故事。"
+msgstr "Write your story to the sound of rain."
+
+#: UI/Screen.gd
+msgid "沿用造型  ·  取名"
+msgstr "Keep look  ·  Pick a name"
+
+#: UI/Screen.gd
+msgid "创 建 角 色"
+msgstr "Create character"
+
+#: UI/Screen.gd
+msgid "取名后直达小院"
+msgstr "Name & visit yard"
+
+#: UI/Screen.gd
+msgid "创建并直达小院"
+msgstr "Create & visit yard"
+
+#: UI/Screen.gd
+msgid "已保留原来的造型与进度"
+msgstr "Your look and progress are safe."
+
+#: UI/Screen.gd
+msgid "角色档案保存在本机"
+msgstr "Your profile is saved on this device."
+
+#: UI/Screen.gd
+msgid "%s   ·   角色档案"
+msgstr "%s   ·   Profile"
+
+#: UI/Screen.gd
+msgid "回 到 窗 边"
+msgstr "By the window"
+
+#: UI/Screen.gd
+msgid "开 始 故 事"
+msgstr "Start story"
+
+#: UI/Screen.gd
+msgid "角色捏脸"
+msgstr "Edit look"
+
+#: UI/Screen.gd
+msgid "重温故事"
+msgstr "Replay"
+
+#: UI/Screen.gd
+msgid "去小院   ·   风铃原野"
+msgstr "Visit my yard"
+
+#: UI/Screen.gd
+msgid "风 铃 原 野   /   雨 声 手 记"
+msgstr "Windchime Meadow   /   Rain Journal"
+
+#: UI/Screen.gd
+msgid "退出"
+msgstr "Quit"
+
+#: UI/Screen.gd
+msgid "原野画质"
+msgstr "Graphics quality"
+
+#: UI/Screen.gd
+msgid "返回"
+msgstr "Back"
+
+#: UI/Screen.gd
+msgid "   ·   使用中"
+msgstr "   ·   In use"
+
+#: UI/Screen.gd
+msgid "草地 %d 米    阴影 %d 米"
+msgstr "Grass %d m   Shadows %d m"
+
+#: UI/Screen.gd
+msgid "第 一 章    ·    听 雨 的 人"
+msgstr "Chapter 1    ·    Listening to the Rain"
+
+#: UI/Screen.gd
+msgid "移动"
+msgstr "Move"
+
+#: UI/Screen.gd
+msgid "W A S D   移动"
+msgstr "W A S D   Move"
+
+#: UI/Screen.gd
+msgid "奔跑"
+msgstr "Run"
+
+#: UI/Screen.gd
+msgid "跳跃"
+msgstr "Jump"
+
+#: UI/Screen.gd
+msgid "挥手"
+msgstr "Wave"
+
+#: UI/Screen.gd
+msgid "沿路走"
+msgstr "Follow path"
+
+#: UI/Screen.gd
+msgid "G  挥手    ·    空格  跳跃    ·    Shift  奔跑"
+msgstr "G  Wave   ·   Space  Jump   ·   Shift  Run"
+
+#: UI/Screen.gd
+msgid "拖动空白处转动视角"
+msgstr "Drag to look around"
+
+#: UI/Screen.gd
+msgid "拖动空白处转动视角    ·    R 视角归位    ·    H 隐藏界面"
+msgstr "Drag to look around    ·    R  Reset view    ·    H  Hide controls"
+
+#: UI/Screen.gd
+msgid "穿过敞开的门"
+msgstr "Walk through the open door"
+
+#: UI/Screen.gd
+msgid "沿小路拾起星光     %d  /  4"
+msgstr "Gather starlight    %d  /  4"
+
+#: UI/Screen.gd
+msgid "花园漫游    ·    星光已集齐"
+msgstr "All stars found   ·   Explore"
+
+#: UI/Screen.gd
+msgid "停下来"
+msgstr "Stop"
+
+#: UI/Screen.gd
+msgid "跑起来的时候，风把我的头发都吹乱了。\n下次下雨，也可以再来这里。"
+msgstr "As I ran, the wind tangled my hair.\nNext time it rains, I can come back here."
+
+#: UI/Screen.gd
+msgid "再逛一会儿"
+msgstr "Stay a little longer"
+
+#: UI/Screen.gd
+msgid "回屋喝茶"
+msgstr "Go in for tea"
+
+#: UI/Screen.gd
+msgid "左右拖动，转动角色"
+msgstr "Drag to turn"
+
+#: UI/Screen.gd
+msgid "回正"
+msgstr "Reset"
+
+#: UI/Screen.gd
+msgid "上一步"
+msgstr "Back"
+
+#: UI/Screen.gd
+msgid "取消"
+msgstr "Cancel"
+
+#: UI/Screen.gd
+msgid "预览初遇"
+msgstr "First meeting"
+
+#: UI/Screen.gd
+msgid "预览微笑"
+msgstr "Smile"
+
+#: UI/Screen.gd
+msgid "造型  %02d"
+msgstr "Look  %02d"
+
+#: UI/Screen.gd
+msgid "未保存"
+msgstr "Unsaved"
+
+#: UI/Screen.gd
+msgid "脸型"
+msgstr "Face"
+
+#: UI/Screen.gd
+msgid "五官"
+msgstr "Features"
+
+#: UI/Screen.gd
+msgid "发型"
+msgstr "Hair"
+
+#: UI/Screen.gd
+msgid "脸宽"
+msgstr "Width"
+
+#: UI/Screen.gd
+msgid "下颌饱满度"
+msgstr "Jawline"
+
+#: UI/Screen.gd
+msgid "下巴长度"
+msgstr "Chin length"
+
+#: UI/Screen.gd
+msgid "肤色"
+msgstr "Skin tone"
+
+#: UI/Screen.gd
+msgid "脸颊"
+msgstr "Cheeks"
+
+#: UI/Screen.gd
+msgid "腮红"
+msgstr "Blush"
+
+#: UI/Screen.gd
+msgid "雀斑"
+msgstr "Freckles"
+
+#: UI/Screen.gd
+msgid "星星"
+msgstr "Stars"
+
+#: UI/Screen.gd
+msgid "眼睛大小"
+msgstr "Eye size"
+
+#: UI/Screen.gd
+msgid "眼距"
+msgstr "Eye spacing"
+
+#: UI/Screen.gd
+msgid "眼尾角度"
+msgstr "Eye tilt"
+
+#: UI/Screen.gd
+msgid "眉形"
+msgstr "Brows"
+
+#: UI/Screen.gd
+msgid "嘴巴宽度"
+msgstr "Lip width"
+
+#: UI/Screen.gd
+msgid "瞳色"
+msgstr "Eye color"
+
+#: UI/Screen.gd
+msgid "刘海"
+msgstr "Bangs"
+
+#: UI/Screen.gd
+msgid "自然"
+msgstr "Natural"
+
+#: UI/Screen.gd
+msgid "中分"
+msgstr "Parted"
+
+#: UI/Screen.gd
+msgid "短刘海"
+msgstr "Short"
+
+#: UI/Screen.gd
+msgid "发长"
+msgstr "Length"
+
+#: UI/Screen.gd
+msgid "发色"
+msgstr "Hair color"
+
+#: UI/Screen.gd
+msgid "恢复预设"
+msgstr "Reset"
+
+#: UI/Screen.gd
+msgid "恢复原版"
+msgstr "Restore"
+
+#: UI/Screen.gd
+msgid "随机捏脸"
+msgstr "Random"
+
+#: UI/Screen.gd
+msgid "下一步  ·  取名"
+msgstr "Next  ·  Name"
+
+#: UI/Screen.gd
+msgid "保存并使用"
+msgstr "Save & use"
+
+#: Light.gd
+msgid "保存失败，请重试"
+msgstr "Couldn't save. Try again."
+
+#: Light.gd
+msgid "步行"
+msgstr "Walk"
+
+#: Light.gd
+msgid "已经集齐啦。可以自由走走，也可以回到屋子。"
+msgstr "All set! Explore a little or head back inside."
+
+#: Light.gd
+msgid "  ·  原来雨后的风，是青草的味道。"
+msgstr "  ·  The breeze smells of fresh grass."
+
+#: Light.gd
+msgid "  ·  回来啦。窗边的位子还在。"
+msgstr "  ·  Your window seat is waiting."
+
+#: Light.gd
+msgid "前面有东西挡住了，换个方向走走吧。"
+msgstr "Something's in the way. Try another direction."
+
+#: Light.gd
+msgid "好像踩进了一小片阳光。"
+msgstr "I just stepped into a patch of sunlight."
+
+#: Light.gd
+msgid "你听，树上有只鸟在唱歌。"
+msgstr "Listen! A bird is singing in the tree."
+
+#: Light.gd
+msgid "想跑就跑吧，不用赶到哪里去。"
+msgstr "Run if you like. There's no hurry."
+
+#: Light.gd
+msgid "把今天的风，夹进雨声手记。"
+msgstr "I'll tuck this breeze into my rain journal."
+
+#: Light.gd
+msgid "向右走到门口，或点「沿路走」自动出门。"
+msgstr "Go right to the door or tap “Follow path”."
+
+#: Light.gd
+msgid "小雨"
+msgstr "Rain"
+
+#: UI/ProfileView.gd
+msgid "星野"
+msgstr "Nova"
+
+#: UI/ProfileView.gd
+msgid "铃兰"
+msgstr "Lily"
+
+#: UI/ProfileView.gd
+msgid "云舒"
+msgstr "Skye"
+
+#: UI/ProfileView.gd
+msgid "阿梨"
+msgstr "Pearl"
+
+#: UI/ProfileView.gd
+msgid "晚枫"
+msgstr "Maple"
+
+#: UI/ProfileView.gd
+msgid "知夏"
+msgstr "Summer"
+
+#: UI/ProfileView.gd
+msgid "南枝"
+msgstr "Fern"
+
+#: UI/ProfileView.gd
+msgid "青禾"
+msgstr "Qinghe"
+
+#: UI/ProfileView.gd
+msgid "晴川"
+msgstr "Sunny"
+
+#: UI/ProfileView.gd
+msgid "小满"
+msgstr "May"
+
+#: UI/ProfileView.gd
+msgid "初雪"
+msgstr "Snow"
+
+#: UI/ProfileView.gd
+msgid "形象"
+msgstr "Look"
+
+#: UI/ProfileView.gd
+msgid "捏脸"
+msgstr "Face"
+
+#: UI/ProfileView.gd
+msgid "取名"
+msgstr "Name"
+
+#: UI/ProfileView.gd
+msgid "确认"
+msgstr "Done"
+
+#: UI/ProfileView.gd
+msgid "我的角色档案"
+msgstr "My profile"
+
+#: UI/ProfileView.gd
+msgid "选择你的形象"
+msgstr "Choose a look"
+
+#: UI/ProfileView.gd
+msgid "任选一种造型，下一步可以自由捏脸。"
+msgstr "Pick a look and customize your face next."
+
+#: UI/ProfileView.gd
+msgid "初始服装"
+msgstr "Starting outfit"
+
+#: UI/ProfileView.gd
+msgid "下一步   ·   捏脸"
+msgstr "Next   ·   Customize"
+
+#: UI/ProfileView.gd
+msgid "写下你的名字"
+msgstr "What's your name?"
+
+#: UI/ProfileView.gd
+msgid "名字会出现在故事和角色档案里。"
+msgstr "Your name appears in the story and your profile."
+
+#: UI/ProfileView.gd
+msgid "已找回原有进度。取个名字，继续这段旅程。"
+msgstr "Progress restored. Pick a name to continue."
+
+#: UI/ProfileView.gd
+msgid "输入角色名"
+msgstr "Character name"
+
+#: UI/ProfileView.gd
+msgid "名字灵感"
+msgstr "Name ideas"
+
+#: UI/ProfileView.gd
+msgid "换一个"
+msgstr "Shuffle"
+
+#: UI/ProfileView.gd
+msgid "预览角色"
+msgstr "Preview"
+
+#: UI/ProfileView.gd
+msgid "可用汉字、英文字母或数字"
+msgstr "Chinese characters, A-Z or numbers"
+
+#: UI/ProfileView.gd
+msgid "雨 声 手 记"
+msgstr "Rain Journal"
+
+#: UI/ProfileView.gd
+msgid "准 备 好 了 吗"
+msgstr "Ready to begin?"
+
+#: UI/ProfileView.gd
+msgid "人物形象"
+msgstr "Appearance"
+
+#: UI/ProfileView.gd
+msgid "当前服装"
+msgstr "Outfit"
+
+#: UI/ProfileView.gd
+msgid "旅程"
+msgstr "Journey"
+
+#: UI/ProfileView.gd
+msgid "风铃原野"
+msgstr "Windchime Meadow"
+
+#: UI/ProfileView.gd
+msgid "已点亮星星"
+msgstr "Star lit"
+
+#: UI/ProfileView.gd
+msgid "雨中的书店"
+msgstr "Rainy bookshop"
+
+#: UI/ProfileView.gd
+msgid "角色与进度保存在本机"
+msgstr "Your character and progress are saved locally."
+
+#: UI/ProfileView.gd
+msgid "换装与捏脸"
+msgstr "Outfit & face"
+
+#: UI/ProfileView.gd
+msgid "修改名字"
+msgstr "Rename"
+
+#: UI/ProfileView.gd
+msgid "保存修改"
+msgstr "Save changes"
+
+#: UI/ProfileView.gd
+msgid "确认并进入"
+msgstr "Save & play"
+
+#: Core/CharacterProfile.gd
+msgid "海盐蓝"
+msgstr "Ocean"
+
+#: Core/CharacterProfile.gd
+msgid "松林绿"
+msgstr "Pine"
+
+#: Core/CharacterProfile.gd
+msgid "莓果红"
+msgstr "Berry"
+
+#: Core/CharacterProfile.gd
+msgid "请先写下名字"
+msgstr "Enter a name first."
+
+#: Core/CharacterProfile.gd
+msgid "名字最多 12 个字"
+msgstr "Use up to 12 characters."
+
+#: Core/CharacterProfile.gd
+msgid "请使用汉字、英文字母或数字"
+msgstr "Use Chinese characters, A-Z or 0-9."
+
+#: Gameplay/CharacterCreator.gd
+msgid "未能保存，请检查存档后重试"
+msgstr "Couldn't save. Check your save file."
+
+#: UI/Backpack.gd
+msgid "花圃 %d   ·   选择种子"
+msgstr "Plot %d   ·   Choose a seed"
+
+#: UI/Backpack.gd
+msgid "点选消耗 1 粒种子，离开小院也会继续生长。"
+msgstr "Uses 1 seed. Plants grow while you're away."
+
+#: UI/Backpack.gd
+msgid "我的背包"
+msgstr "My bag"
+
+#: UI/Backpack.gd
+msgid "种 子"
+msgstr "Seeds"
+
+#: UI/Backpack.gd
+msgid "收 获"
+msgstr "Harvest"
+
+#: UI/Backpack.gd
+msgid "%s种子"
+msgstr "%s seeds"
+
+#: UI/Backpack.gd
+msgid "约 %d 秒成熟，浇水可提前 %d 秒。"
+msgstr "Ready in %d s. Water to save up to %d s."
+
+#: UI/Backpack.gd
+msgid "取回背包"
+msgstr "Return to bag"
+
+#: UI/Backpack.gd
+msgid "摆到窗边"
+msgstr "Display in window"
+
+#: UI/Backpack.gd
+msgid "还未收获"
+msgstr "None yet"
+
+#: UI/Backpack.gd
+msgid "从花圃收获后，可以摆到窗边。"
+msgstr "Harvest a crop to display it in the window."
+
+#: UI/Backpack.gd
+msgid "换上新装饰时，原来的会放回背包。"
+msgstr "Replaced items go back into your bag."
+
+#: UI/Backpack.gd
+msgid "空花瓶"
+msgstr "Empty vase"
+
+#: UI/Backpack.gd
+msgid "书店窗边    ·    %s"
+msgstr "Window   ·   %s"
+
+#: UI/Backpack.gd
+msgid "种在这里"
+msgstr "Plant here"
+
+#: UI/Backpack.gd
+msgid "前往空花圃"
+msgstr "Find an empty plot"
+
+#: UI/Backpack.gd
+msgid "收获可得到 1 份作物和 %d 粒种子。"
+msgstr "Harvest 1 crop and %d seeds."
+
+#: UI/Backpack.gd
+msgid "花圃已种满"
+msgstr "All plots full"
+
+#: UI/Backpack.gd
+msgid "点左侧的花圃去看看，成熟后就能收获。"
+msgstr "Visit a plot on the left to harvest ripe crops."
+
+#: UI/Backpack.gd
+msgid "种子已用完"
+msgstr "Out of seeds"
+
+#: UI/Backpack.gd
+msgid "收获同种作物可以得到新种子。"
+msgstr "Harvest this crop to get more seeds."
+
+#: UI/Backpack.gd
+msgid "送给邻居"
+msgstr "Send a gift"
+
+#: UI/Backpack.gd
+msgid "邻里来信"
+msgstr "Letters"
+
+#: UI/Backpack.gd
+msgid "空地"
+msgstr "Empty"
+
+#: UI/Backpack.gd
+msgid "  ·  可收获"
+msgstr "  ·  Ready"
+
+#: UI/Backpack.gd
+msgid "  ·  %d 秒"
+msgstr "  ·  %d s"
+
+#: UI/Backpack.gd
+msgid "前往花圃 %d"
+msgstr "Visit plot %d"
+
+#: UI/LetterBook.gd
+msgid "送给%s的礼物"
+msgstr "Gifts for %s"
+
+#: UI/LetterBook.gd
+msgid "查看回信"
+msgstr "Read reply"
+
+#: UI/LetterBook.gd
+msgid "背包  × "
+msgstr "In bag  × "
+
+#: UI/LetterBook.gd
+msgid "书店窗边已挂上%s的信封"
+msgstr "%s's letter is in the window."
+
+#: UI/LetterBook.gd
+msgid "集齐三封信，窗边会挂上彩色信封"
+msgstr "Collect 3 for a window decoration."
+
+#: UI/LetterBook.gd
+msgid "%s，见字好。"
+msgstr "Dear %s,"
+
+#: UI/LetterBook.gd
+msgid "风铃原野    ·    %s"
+msgstr "Windchime Meadow   ·   %s"
+
+#: UI/LetterBook.gd
+msgid "随信收到   %s种子  × 1"
+msgstr "Enclosed   ·   %s seed  × 1"
+
+#: UI/LetterBook.gd
+msgid "来自%s的便笺"
+msgstr "A note from %s"
+
+#: UI/LetterBook.gd
+msgid "前往%s"
+msgstr "Visit %s"
+
+#: UI/LetterBook.gd
+msgid "到院门口点亮院灯，再送出礼物。"
+msgstr "Light the lantern at the gate to give a gift."
+
+#: UI/LetterBook.gd
+msgid "看看书店窗边"
+msgstr "Check the window"
+
+#: UI/LetterBook.gd
+msgid "%s正在窗边展示，可以先把它取回背包。"
+msgstr "Take %s back from the window first."
+
+#: UI/LetterBook.gd
+msgid "前往花圃"
+msgstr "Go to the garden"
+
+#: UI/LetterBook.gd
+msgid "先在花圃收获%s，再来送礼吧。"
+msgstr "Harvest %s before giving a gift."
+
+#: UI/LetterBook.gd
+msgid "点亮院灯"
+msgstr "Light the lantern"
+
+#: UI/LetterBook.gd
+msgid "送给%s"
+msgstr "Give to %s"
+
+#: UI/LetterBook.gd
+msgid "从背包里送出一份%s，会收到一封回信。"
+msgstr "Give 1 %s from your bag to get a letter."
+
+#: UI/LetterBook.gd
+msgid "带一份%s去院门口，亲手交给%s。"
+msgstr "Bring 1 %s to the gate for %s."
+
+#: UI/LetterBook.gd
+msgid "送出 1 份%s后无法取回。"
+msgstr "Give 1 %s? This gift can't be returned."
+
+#: UI/LetterBook.gd
+msgid "再想想"
+msgstr "Go back"
+
+#: UI/LetterBook.gd
+msgid "确认送出  ·  %s"
+msgstr "Give  ·  %s"
+
+#: Gameplay/Garden.gd
+msgid "幼苗"
+msgstr "Sprout"
+
+#: Gameplay/Garden.gd
+msgid "生长"
+msgstr "Growing"
+
+#: Gameplay/Garden.gd
+msgid "开花"
+msgstr "Blooming"
+
+#: Gameplay/Garden.gd
+msgid "成熟"
+msgstr "Ripe"
+
+#: Gameplay/FieldTrip.gd
+msgid "我的小院"
+msgstr "My yard"
+
+#: Gameplay/FieldTrip.gd
+msgid "星愿树"
+msgstr "Wishing Tree"
+
+#: Gameplay/FieldTrip.gd
+msgid "花圃"
+msgstr "Garden"
+
+#: Gameplay/FieldTrip.gd
+msgid "风车山"
+msgstr "Windmill Hill"
+
+#: Gameplay/FieldTrip.gd
+msgid "打开背包，选一粒种子去花圃。左边是星愿树。"
+msgstr "Pick a seed in your bag. The Wishing Tree is on the left."
+
+#: Gameplay/FieldTrip.gd
+msgid "背包"
+msgstr "Bag"
+
+#: Gameplay/FieldTrip.gd
+msgid "背包  B"
+msgstr "Bag  B"
+
+#: Gameplay/FieldTrip.gd
+msgid "原野地图"
+msgstr "Map"
+
+#: Gameplay/FieldTrip.gd
+msgid "风铃原野   ·   离线漫游"
+msgstr "Windchime Meadow  ·  Offline"
+
+#: Gameplay/FieldTrip.gd
+msgid "装饰书店窗边"
+msgstr "Decorate window"
+
+#: Gameplay/FieldTrip.gd
+msgid "去小院"
+msgstr "To yard"
+
+#: Gameplay/FieldTrip.gd
+msgid "%s的小院"
+msgstr "%s"
+
+#: Gameplay/FieldTrip.gd
+msgid "前往%s    ·    %d 米"
+msgstr "To %s    ·    %d m"
+
+#: Gameplay/FieldTrip.gd
+msgid "%s     ·     已点灯  %d / 3"
+msgstr "%s   ·   Lights  %d / 3"
+
+#: Gameplay/FieldTrip.gd
+msgid "星愿树   ·   浇水"
+msgstr "Water Wishing Tree"
+
+#: Gameplay/FieldTrip.gd
+msgid "星愿树   ·   喝饱啦"
+msgstr "Tree watered"
+
+#: Gameplay/FieldTrip.gd
+msgid "种下种子"
+msgstr "Plant a seed"
+
+#: Gameplay/FieldTrip.gd
+msgid "花圃 %d    ·    %s成熟了"
+msgstr "Plot %d   ·   %s ready"
+
+#: Gameplay/FieldTrip.gd
+msgid "收获   ·   %s"
+msgstr "Harvest   ·   %s"
+
+#: Gameplay/FieldTrip.gd
+msgid "花圃 %d    ·    %s    ·    %d 秒后成熟"
+msgstr "Plot %d   ·   %s   ·   %d s"
+
+#: Gameplay/FieldTrip.gd
+msgid "   ·   已浇水"
+msgstr "  ·  Watered"
+
+#: Gameplay/FieldTrip.gd
+msgid "   ·   浇水"
+msgstr "  ·  Water"
+
+#: Gameplay/FieldTrip.gd
+msgid "   ·   送礼与回信"
+msgstr "  ·  Letters"
+
+#: Gameplay/FieldTrip.gd
+msgid "   ·   点亮院灯"
+msgstr "  ·  Light"
+
+#: Gameplay/FieldTrip.gd
+msgid "去点灯"
+msgstr "Find lights"
+
+#: Gameplay/FieldTrip.gd
+msgid "回小院"
+msgstr "My yard"
+
+#: Gameplay/FieldTrip.gd
+msgid "树枝在风里轻轻晃着。过一会儿再来吧。"
+msgstr "The branches sway. Come back in a little while."
+
+#: Gameplay/FieldTrip.gd
+msgid "给星愿树浇了水，枝头的星星在轻轻晃动。"
+msgstr "The stars sway as you water the Wishing Tree."
+
+#: Gameplay/FieldTrip.gd
+msgid "%s已经浇过水了。离开时也会生长，成熟后不会枯萎。"
+msgstr "%s watered. It grows offline and won't wilt."
+
+#: Gameplay/FieldTrip.gd
+msgid "操作未保存，请重试。"
+msgstr "Couldn't save. Please try again."
+
+#: Gameplay/FieldTrip.gd
+msgid "%s × 1，种子 × %d。可以装饰窗边，也能送给邻居。"
+msgstr "%s × 1, seeds × %d. Display it or give it away."
+
+#: Gameplay/FieldTrip.gd
+msgid "%s喝饱了水，最多能提前 %d 秒成熟。"
+msgstr "%s watered. Ready up to %d s sooner."
+
+#: Gameplay/FieldTrip.gd
+msgid "点灯未保存，请重试。"
+msgstr "Couldn't save the light. Please try again."
+
+#: Gameplay/FieldTrip.gd
+msgid "%s的灯亮了。再点一次，可以送礼和读信。"
+msgstr "Light on at %s. Tap again for gifts and letters."
+
+#: Gameplay/FieldTrip.gd
+msgid "种植未保存，请检查种子数量后重试。"
+msgstr "Couldn't plant. Check your seeds and try again."
+
+#: Gameplay/FieldTrip.gd
+msgid "种下了%s。浇水可以让它更快成熟。"
+msgstr "%s planted. Water to speed up growth."
+
+#: Gameplay/FieldTrip.gd
+msgid "%s已放回背包。"
+msgstr "%s returned to your bag."
+
+#: Gameplay/FieldTrip.gd
+msgid "窗边摆好了%s。"
+msgstr "%s is in the window."
+
+#: Gameplay/FieldTrip.gd
+msgid "窗边摆好了%s。%s已放回背包。"
+msgstr "%s on display. %s returned to your bag."
+
+#: Gameplay/FieldTrip.gd
+msgid "离线邻居   ·   选地点前往"
+msgstr "Choose a destination"
+
+#: Gameplay/FieldTrip.gd
+msgid "邻里来信  L"
+msgstr "Letters   L"
+
+#: Gameplay/FieldTrip.gd
+msgid "信 %d/%d"
+msgstr "%d/%d"
+
+#: Gameplay/FieldTrip.gd
+msgid "送礼"
+msgstr "Gift"
+
+#: Gameplay/FieldTrip.gd
+msgid "点灯"
+msgstr "Light"
+
+#: Gameplay/FieldTrip.gd
+msgid "途中随时可以自己走。靠近花圃、树和院灯时，点击提示。"
+msgstr "Steer to leave the path. Tap prompts near trees, plots and gates."
+
+#: Gameplay/FieldTrip.gd
+msgid "途中随时可以自己走。靠近花圃、树和院灯时，点击提示或按 E。"
+msgstr "Steer to leave the path. Tap a prompt or press E to interact."
+
+#: Gameplay/FieldTrip.gd
+msgid "送礼未保存，物品仍在背包里。"
+msgstr "Couldn't send. Your gift is still in your bag."
+
+#: Gameplay/FieldTrip.gd
+msgid "这条路暂时过不去。往旁边走几步再试试。"
+msgstr "Path blocked. Take a few steps and try again."
+
+#: Gameplay/FieldTrip.gd
+msgid "到花圃了。走近花圃，点下方按钮就能照料它。"
+msgstr "Walk up to a plot to tend it."
+
+#: Gameplay/FieldTrip.gd
+msgid "到了，%s。"
+msgstr "Arrived at %s."
+
+#: Gameplay/FieldTrip.gd
+msgid "到了，%s。点院门口的提示送礼或读信。"
+msgstr "At %s. Tap the gate for gifts and letters."
+
+#: Gameplay/FieldTrip.gd
+msgid "到了，%s。先给邻居点亮院灯吧。"
+msgstr "At %s. Light the lantern first."
+
+#: Data/quality.json
+msgid "流畅"
+msgstr "Low"
+
+#: Data/quality.json
+msgid "标准"
+msgstr "Medium"
+
+#: Data/quality.json
+msgid "高清"
+msgstr "High"
+
+#: Data/quality.json
+msgid "极致"
+msgstr "Ultra"
+
+#: Data/garden.json
+msgid "向日葵"
+msgstr "Sunflower"
+
+#: Data/garden.json
+msgid "把一小片暖黄的阳光，带回书店。"
+msgstr "Bring a little sunshine back to the bookshop."
+
+#: Data/garden.json
+msgid "蓝铃花"
+msgstr "Bluebell"
+
+#: Data/garden.json
+msgid "一串淡蓝的小铃铛，挂在细细的花枝上。"
+msgstr "Tiny blue bells on a slender stem."
+
+#: Data/garden.json
+msgid "小南瓜"
+msgstr "Pumpkin"
+
+#: Data/garden.json
+msgid "圆滚滚的小南瓜，适合摆在窗边的木托上。"
+msgstr "Just right for the wooden tray by the window."
+
+#: Data/garden.json
+msgid "杏桃家"
+msgstr "Xingtao's"
+
+#: Data/garden.json
+msgid "青禾家"
+msgstr "Qinghe's"
+
+#: Data/garden.json
+msgid "紫藤家"
+msgstr "Ziteng's"
+
+#: Data/dialogues.json
+msgid "雨把我留在了这间小书店。窗台上有一本空白的手记，\n第一行写着「今天的雨，叫什么名字？」"
+msgstr "I took shelter in a bookshop. A journal by the window\nasks, “What would you call today's rain?”"
+
+#: Data/dialogues.json
+msgid "听一会儿雨声"
+msgstr "Listen to the rain"
+
+#: Data/dialogues.json
+msgid "翻开手记"
+msgstr "Open the journal"
+
+#: Data/dialogues.json
+msgid "以前我总会给每场雨起个名字。今天握着笔，\n却一个字也想不出来。"
+msgstr "I used to name every rain shower. Now, pen in hand,\nI can't think of a single word."
+
+#: Data/dialogues.json
+msgid "让这一页空着吧"
+msgstr "Leave the page blank"
+
+#: Data/dialogues.json
+msgid "先画一颗星星"
+msgstr "Draw a little star"
+
+#: Data/dialogues.json
+msgid "窗边"
+msgstr "By the window"
+
+#: Data/dialogues.json
+msgid "纸星星在掌心里轻轻响了一声。\n书上那杯茶还冒着热气。"
+msgstr "A paper star rustles in my palm.\nSteam still rises from the tea on the book."
+
+#: Data/dialogues.json
+msgid "把热茶挪近一点"
+msgstr "Bring the tea closer"
+
+#: Data/dialogues.json
+msgid "捧起热茶"
+msgstr "Hold the cup"
+
+#: Data/dialogues.json
+msgid "茶香慢慢散开。空着的一页，刚好可以夹一张书签。\n今天，我想记住什么呢？"
+msgstr "Tea scents the air. A blank page can hold a bookmark.\nWhat do I want to remember about today?"
+
+#: Data/dialogues.json
+msgid "我在纸边画了一颗歪歪的小星星。茶还是热的。\n今天，我想记住什么呢？"
+msgstr "I draw a crooked star in the margin. My tea is still hot.\nWhat do I want to remember about today?"
+
+#: Data/dialogues.json
+msgid "雨点敲窗的声音"
+msgstr "Rain tapping on glass"
+
+#: Data/dialogues.json
+msgid "指尖的温度"
+msgstr "Warm fingertips"
+
+#: Data/dialogues.json
+msgid "掌心有些发痒。纸星星的折痕里，\n好像藏着一点光。"
+msgstr "My palm tingles. A glimmer of light seems to hide\nin the folds of the paper star."
+
+#: Data/dialogues.json
+msgid "轻触掌心的星星"
+msgstr "Touch the star"
+
+#: Data/dialogues.json
+msgid "点亮"
+msgstr "Light it"
+
+#: Data/dialogues.json
+msgid "光映在窗上，照见了我的脸。\n原来，我已经很久没有这样安静地和自己待着了。"
+msgstr "The window glows. I see my face in the glass.\nIt's been so long since I sat quietly with myself."
+
+#: Data/dialogues.json
+msgid "看向窗外"
+msgstr "Look outside"
+
+#: Data/dialogues.json
+msgid "雨停了。风把手记翻到了下一页。\n我想去看看那座开满花的小院。"
+msgstr "The rain stops. A breeze turns the page.\nI want to see that little yard full of flowers."
+
+#: Data/dialogues.json
+msgid "出门透透气"
+msgstr "Step outside"
+
+#: Data/letters.json
+msgid "杏桃"
+msgstr "Xingtao"
+
+#: Data/letters.json
+msgid "烤炉刚刚升温，第一盘面包还要等一会儿。\n先来树下坐坐吧，我给你留了把小凳子。"
+msgstr "The oven's hot, but the bread needs time.\nI've saved you a stool under the tree."
+
+#: Data/letters.json
+msgid "两只小太阳"
+msgstr "Two Little Suns"
+
+#: Data/letters.json
+msgid "早上揉面时，我总忍不住往院门口看。\n面团在盆里鼓起来，和你的向日葵一样圆。\n我给面包也捏了一圈花瓣。掰下一瓣，\n刚好够蘸一口杏子酱。"
+msgstr "As I kneaded, I kept looking at the gate.\nMy dough rose as round as your sunflower.\nI pinched petals into the bread, too.\nEach one is perfect for a dip in apricot jam."
+
+#: Data/letters.json
+msgid "听得见的面包"
+msgstr "The Sound of Bread"
+
+#: Data/letters.json
+msgid "蓝铃花一晃，我就想起外婆店门上的铃。\n小时候我一听见它响，就抢着去包面包。\n今天我把那串旧铃找了出来。\n下次你来，推一下门就能听见了。"
+msgstr "Your bluebells remind me of Gran's shop bell.\nAt its first chime I'd rush to wrap the bread.\nI found that old bell today.\nNext time, push the door and listen."
+
+#: Data/letters.json
+msgid "留到星期天"
+msgstr "Saving It for Sunday"
+
+#: Data/letters.json
+msgid "小南瓜在门口晒了一整天的太阳。\n路过的小朋友给它起了个名字，叫星期天。\n我把明早的菜单也改了，第一行写着\n星期天的南瓜派，星期一也有。"
+msgstr "Your pumpkin basked by the door all day.\nA child passing by named it Sunday.\nI rewrote the first line of tomorrow's menu.\n“Sunday's pumpkin pie. Mondays, too.”"
+
+#: Data/letters.json
+msgid "我在修风车，口袋里还装着两颗小螺钉。\n风停的时候，我就坐在门口削木头。"
+msgstr "Two screws in my pocket for the windmill.\nWhen the wind dies, I sit outside and carve."
+
+#: Data/letters.json
+msgid "花瓣的方向"
+msgstr "Which Way to Turn"
+
+#: Data/letters.json
+msgid "我拿木片照着向日葵做了架小风车。\n叶片装反了两次，第三次才转起来。\n现在门口有两朵黄花。\n一朵跟着太阳，一朵跟着风。"
+msgstr "I carved a pinwheel like your sunflower.\nTwice I put the blades on backwards.\nNow two yellow flowers stand at my gate.\nOne follows the sun, the other the wind."
+
+#: Data/letters.json
+msgid "一阵很小的风"
+msgstr "The Tiniest Breeze"
+
+#: Data/letters.json
+msgid "山上的风车不动了，我背着工具跑下山，\n却看见你送的蓝铃花还在轻轻点头。\n原来风也有这么小的时候。\n今天收工早，我把工具箱当凳子坐了。"
+msgstr "The mill stood still. I ran down with my tools.\nYour bluebells were still nodding gently.\nI never knew a breeze could be so small.\nI finished early and sat on my toolbox."
+
+#: Data/letters.json
+msgid "木头做的小船"
+msgstr "A Little Wooden Boat"
+
+#: Data/letters.json
+msgid "这只南瓜的弧度真好看。\n我沿着它的轮廓，给小木船画了个船底。\n试航的地方是门前的洗衣盆。\n船长是一只自己爬上来的瓢虫。"
+msgstr "I love the curve of your pumpkin.\nI traced it to make a little wooden hull.\nOur maiden voyage was in the washbasin.\nA ladybug climbed aboard as captain."
+
+#: Data/letters.json
+msgid "紫藤"
+msgstr "Ziteng"
+
+#: Data/letters.json
+msgid "新书的最后一页还空着，我想画些花草。\n你的小院里，最近长出了什么？"
+msgstr "I'd like to draw flowers on my last blank page.\nWhat's growing in your yard these days?"
+
+#: Data/letters.json
+msgid "一张黄书签"
+msgstr "A Yellow Bookmark"
+
+#: Data/letters.json
+msgid "有一片花瓣落在了我读到一半的书里。\n刚好盖住了故事里那场没完没了的雨。\n我决定今天就读到这儿。\n明天再翻开，看看雨停了没有。"
+msgstr "A petal fell into my half-read book,\ncovering the story's endless rain.\nI decided to stop reading right there.\nTomorrow I'll see if the rain has stopped."
+
+#: Data/letters.json
+msgid "蓝色的句号"
+msgstr "A Blue Dot"
+
+#: Data/letters.json
+msgid "我用两种蓝，画了你送来的那串花。\n画到最后一朵，墨水滴了一小点在纸上。\n我给它添上翅膀，成了一只小飞虫。\n它是这页画里最小的客人。"
+msgstr "I painted your flowers in two shades of blue.\nOn the last bell, a drop of ink fell.\nI gave it wings and made a tiny fly,\nthe smallest visitor on the page."
+
+#: Data/letters.json
+msgid "月亮的另一面"
+msgstr "The Moon's Other Side"
+
+#: Data/letters.json
+msgid "昨晚停笔时，窗外的月亮刚升起来。\n从这里看，门口的小南瓜也圆圆的。\n我把它们画在同一张纸的正反面。\n翻得够快，月亮就长出了一根小柄。"
+msgstr "I put down my pen as the moon rose.\nYour pumpkin looked just as round.\nI drew one on each side of the same page.\nFlip it fast and the moon grows a stem."

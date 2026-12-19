@@ -42,7 +42,7 @@ func start():
 	village.visit()
 	g.refresh()
 	g.compose(true)
-	g.note("打开背包，选一粒种子去花圃。左边是星愿树。")
+	g.note(ui.t("打开背包，选一粒种子去花圃。左边是星愿树。"))
 
 func cancel():
 	settle_time=0.
@@ -82,12 +82,12 @@ func attach():
 		ui.clear()
 		bag.render(ui,self)
 		return
-	ui.button("bag","背包" if OS.has_feature("mobile") else "背包  B",337,29,110,51,false,18)
-	map_button=ui.button("map","原野地图",182,29,141,51,false,18)
+	ui.button("bag",ui.t("背包") if OS.has_feature("mobile") else ui.t("背包  B"),337,29,110,51,false,18)
+	map_button=ui.button("map",ui.t("原野地图"),182,29,141,51,false,18)
 	action_button=ui.button("interact","",ui.width*.5-135,ui.height-193,270,63,true,21)
 	action_button.visible=false
-	ui.run_button.text="步行" if g.running else "奔跑"
-	if g.got==4 and not g.indoors:ui.goal.text="风铃原野   ·   离线漫游"
+	ui.run_button.text=ui.t("步行") if g.running else ui.t("奔跑")
+	if g.got==4 and not g.indoors:ui.goal.text=ui.t("风铃原野   ·   离线漫游")
 	overlay()
 
 func here():
@@ -122,48 +122,48 @@ func update(dt):
 	if panel!="" or not is_instance_valid(action_button):return
 	if g.indoors:
 		action_button.visible=target==-1 and not g.auto_go and here().distance_to(Vector2(village.WINDOW.x,village.WINDOW.z))<2.25
-		action_button.text="装饰书店窗边"
-		ui.road_button.text="停下来" if target!=-1 or g.auto_go else ("去小院" if g.got==4 else "沿路走")
+		action_button.text=ui.t("装饰书店窗边")
+		ui.road_button.text=ui.t("停下来") if target!=-1 or g.auto_go else (ui.t("去小院") if g.got==4 else ui.t("沿路走"))
 		return
 	var pos=here()
-	var status="风铃原野"
-	if pos.x>-9. and pos.x<9. and pos.y> -15:status="我的小院"
-	elif pos.distance_to(STOPS[6])<13:status="风车山"
+	var status=ui.t("风铃原野")
+	if pos.x>-9. and pos.x<9. and pos.y> -15:status=ui.t("我的小院")
+	elif pos.distance_to(STOPS[6])<13:status=ui.t("风车山")
 	else:
 		for i in 3:
-			if pos.distance_to(Vector2(layout.homes[i].x,layout.homes[i].z+5.38))<10.8:status=village.NAMES[i]+"的小院"
+			if pos.distance_to(Vector2(layout.homes[i].x,layout.homes[i].z+5.38))<10.8:status=ui.t("%s的小院")%ui.t(village.NAMES[i])
 	var lit=village.lit.count(true)
 	if target!=-1:
-		ui.goal.text="前往"+STOP_NAMES[target]+"    ·    "+str(ceili(pos.distance_to(destination_point)))+" 米"
+		ui.goal.text=ui.t("前往%s    ·    %d 米")%[ui.t(STOP_NAMES[target]),ceili(pos.distance_to(destination_point))]
 	elif g.got==4:
-		ui.goal.text=status+"     ·     已点灯  "+str(lit)+" / 3"
+		ui.goal.text=ui.t("%s     ·     已点灯  %d / 3")%[status,lit]
 	action_button.visible=near!=-1 and target==-1
 	if near==0:
-		action_button.text="星愿树   ·   浇水" if water_delay<=0. else "星愿树   ·   喝饱啦"
+		action_button.text=ui.t("星愿树   ·   浇水") if water_delay<=0. else ui.t("星愿树   ·   喝饱啦")
 	elif near>0 and near<=3:
 		var i=near-1
 		var kind=village.plant_ids[i]
 		if kind<0:
-			action_button.text="种下种子"
+			action_button.text=ui.t("种下种子")
 		else:
 			var plot=village.catalog.plots[i]
 			var garden=village.state
 			var now=Time.get_unix_time_from_system()
 			var left=ceili(garden.remaining(plot,now))
-			var label=village.TYPES[kind]
+			var label=ui.t(village.TYPES[kind])
 			if left==0:
-				if target==-1:ui.goal.text="花圃 %d    ·    %s成熟了" % [near,label]
-				action_button.text="收获   ·   "+label
+				if target==-1:ui.goal.text=ui.t("花圃 %d    ·    %s成熟了") % [near,label]
+				action_button.text=ui.t("收获   ·   %s")%label
 			else:
 				var watered=garden.data.plants[plot].get("watered",false)
-				var step=garden.STAGES[garden.stage(plot,now)]
-				if target==-1:ui.goal.text="花圃 %d    ·    %s    ·    %d 秒后成熟" % [near,step,left]
-				action_button.text=label+("   ·   已浇水" if watered else "   ·   浇水")
+				var step=ui.t(garden.STAGES[garden.stage(plot,now)])
+				if target==-1:ui.goal.text=ui.t("花圃 %d    ·    %s    ·    %d 秒后成熟") % [near,step,left]
+				action_button.text=label+(ui.t("   ·   已浇水") if watered else ui.t("   ·   浇水"))
 	elif near>=4:
 		var i=near-4
-		action_button.text=village.NAMES[i]+("   ·   送礼与回信" if village.lit[i] else "   ·   点亮院灯")
+		action_button.text=ui.t(village.NAMES[i])+(ui.t("   ·   送礼与回信") if village.lit[i] else ui.t("   ·   点亮院灯"))
 	if target!=-1 or g.got==4:
-		ui.road_button.text="停下来" if target!=-1 else ("去点灯" if lit<3 else "回小院")
+		ui.road_button.text=ui.t("停下来") if target!=-1 else (ui.t("去点灯") if lit<3 else ui.t("回小院"))
 
 func interact():
 	if g.airborne or target!=-1:return
@@ -179,13 +179,13 @@ func interact():
 	match near:
 		0:
 			if water_delay>0.:
-				g.note("树枝在风里轻轻晃着。过一会儿再来吧。")
+				g.note(ui.t("树枝在风里轻轻晃着。过一会儿再来吧。"))
 				return
 			water_delay=village.catalog.tree.cooldown
 			village.water()
 			g.girl.play_gesture("nod")
 			g.chime.play()
-			g.note("给星愿树浇了水，枝头的星星在轻轻晃动。")
+			g.note(ui.t("给星愿树浇了水，枝头的星星在轻轻晃动。"))
 		1,2,3:
 			var i=near-1
 			var kind=village.plant_ids[i]
@@ -196,19 +196,19 @@ func interact():
 			var garden=village.state
 			var now=Time.get_unix_time_from_system()
 			var harvest=garden.remaining(plot,now)<=0.
-			var label=village.TYPES[kind]
+			var label=ui.t(village.TYPES[kind])
 			if not harvest and garden.data.plants[plot].get("watered",false):
-				g.note(label+"已经浇过水了。离开时也会生长，成熟后不会枯萎。")
+				g.note(ui.t("%s已经浇过水了。离开时也会生长，成熟后不会枯萎。")%label)
 				return
 			if not village.tend(i,harvest):
-				g.note("操作未保存，请重试。")
+				g.note(ui.t("操作未保存，请重试。"))
 				return
 			selected=kind
 			if harvest:
 				last_category="harvest"
-				g.note("%s × 1，种子 × %d。可以装饰窗边，也能送给邻居。" % [label,village.catalog.crops.seeds_per_harvest])
+				g.note(ui.t("%s × 1，种子 × %d。可以装饰窗边，也能送给邻居。") % [label,village.catalog.crops.seeds_per_harvest])
 			else:
-				g.note(label+"喝饱了水，最多能提前 %d 秒成熟。" % village.catalog.crops.water_seconds)
+				g.note(ui.t("%s喝饱了水，最多能提前 %d 秒成熟。") % [label,village.catalog.crops.water_seconds])
 			g.girl.play_gesture("nod")
 			g.chime.play()
 		_:
@@ -217,11 +217,11 @@ func interact():
 				open_letters(i)
 				return
 			if not village.light_gate(i):
-				g.note("点灯未保存，请重试。")
+				g.note(ui.t("点灯未保存，请重试。"))
 				return
 			g.girl.play_gesture("nod")
 			g.chime.play()
-			g.note(village.NAMES[i]+"的灯亮了。再点一次，可以送礼和读信。")
+			g.note(ui.t("%s的灯亮了。再点一次，可以送礼和读信。")%ui.t(village.NAMES[i]))
 
 func show_panel(kind):
 	var was_bag=panel in ["bag","harvest"]
@@ -245,18 +245,18 @@ func tick_panel(dt):
 	plot_timer-=dt
 	if plot_timer<=0.:
 		plot_timer=.25
-		bag.update_plots(village)
+		bag.update_plots(ui, village)
 
 func plant_here(kind):
 	if g.airborne or not free_bed():return
 	var planted=village.sow(near-1,kind)
 	show_panel("")
 	if not planted:
-		g.note("种植未保存，请检查种子数量后重试。")
+		g.note(ui.t("种植未保存，请检查种子数量后重试。"))
 		return
 	selected=kind
 	last_category="bag"
-	g.note("种下了"+village.TYPES[kind]+"。浇水可以让它更快成熟。")
+	g.note(ui.t("种下了%s。浇水可以让它更快成熟。")%ui.t(village.TYPES[kind]))
 	g.chime.play()
 
 func use_item():
@@ -272,10 +272,10 @@ func use_item():
 	var take=village.state.data.window_item==plant.item_id
 	var old=village.state.displayed()
 	if not village.decorate("" if take else plant.item_id):
-		bag.feedback="操作未保存，请重试。"
+		bag.feedback=ui.t("操作未保存，请重试。")
 	else:
-		bag.feedback=plant.name+"已放回背包。" if take else "窗边摆好了"+plant.name+"。"
-		if not take and not old.is_empty():bag.feedback+=old.name+"已放回背包。"
+		bag.feedback=ui.t("%s已放回背包。")%ui.t(plant.name) if take else ui.t("窗边摆好了%s。")%ui.t(plant.name)
+		if not take and not old.is_empty():bag.feedback=ui.t("窗边摆好了%s。%s已放回背包。")%[ui.t(plant.name),ui.t(old.name)]
 		g.chime.play()
 	g.refresh()
 
@@ -292,10 +292,10 @@ func overlay():
 		return
 	ui.panel(cx-466,cy-318,932,636,"102944fa","ffe6ae99",35)
 	ui.sparkle(cx-410,cy-263,15)
-	ui.text("风铃原野",cx-380,cy-298,254,66,31,ui.GOLD)
-	ui.text("离线邻居   ·   选地点前往",cx-188,cy-291,256,54,18)
-	ui.button("letters","邻里来信" if OS.has_feature("mobile") else "邻里来信  L",cx+102,cy-290,184,52,false,19)
-	ui.button("close","返回",cx+304,cy-290,127,52,false,19)
+	ui.text(ui.t("风铃原野"),cx-380,cy-298,283,66,26,ui.GOLD)
+	ui.text(ui.t("离线邻居   ·   选地点前往"),cx-105,cy-291,201,54,16)
+	ui.button("letters",ui.t("邻里来信") if OS.has_feature("mobile") else ui.t("邻里来信  L"),cx+102,cy-290,184,52,false,19)
+	ui.button("close",ui.t("返回"),cx+304,cy-290,127,52,false,19)
 	var marks=[Vector2(0,168),Vector2(-232,168),Vector2(230,168),Vector2(-289,-10),Vector2(99,-46),Vector2(303,-163),Vector2(-105,-180)]
 	var center=Vector2(cx,cy)
 	for trail in [[0,1],[0,2],[0,3],[0,4],[0,6],[4,5]]:
@@ -306,12 +306,12 @@ func overlay():
 		ui.add_child(line)
 	for i in marks.size():
 		var pt=marks[i]+center
-		var title=STOP_NAMES[i]
+		var title=ui.t(STOP_NAMES[i])
 		if i in [3,4,5]:
 			var count=village.state.letter_count(village.catalog.neighbors[i-3].id)
-			title+="  ·  "+(("信 %d/%d" % [count,village.catalog.plants.size()]) if count>0 else ("送礼" if village.lit[i-3] else "点灯"))
-		ui.button("travel"+str(i),title,pt.x-94,pt.y-32,188,64,i in [3,4,5] and not village.lit[i-3],20)
-	ui.text("途中随时可以自己走。靠近花圃、树和院灯时，点击提示"+("。" if OS.has_feature("mobile") else "或按 E。"),cx-410,cy+240,820,48,18,"f2e7d0",true)
+			title+="  ·  "+((ui.t("信 %d/%d") % [count,village.catalog.plants.size()]) if count>0 else (ui.t("送礼") if village.lit[i-3] else ui.t("点灯")))
+		ui.button("travel"+str(i),title,pt.x-102,pt.y-32,204,64,i in [3,4,5] and not village.lit[i-3],20)
+	ui.text(ui.t("途中随时可以自己走。靠近花圃、树和院灯时，点击提示。") if OS.has_feature("mobile") else ui.t("途中随时可以自己走。靠近花圃、树和院灯时，点击提示或按 E。"),cx-410,cy+240,820,48,18,"f2e7d0",true)
 
 func handle_letters(id):
 	var index=book.home_index
@@ -339,7 +339,7 @@ func handle_letters(id):
 		"light_home":
 			if not at_home(index) or village.lit[index]:return
 			if village.light_gate(index):g.chime.play()
-			else:book.error="点灯未保存，请重试。"
+			else:book.error=ui.t("点灯未保存，请重试。")
 		"offer_gift":
 			if not at_home(index) or not village.lit[index] or village.state.received(home.id,plant.item_id) or village.state.count(plant.item_id)<1:return
 			book.confirming=true
@@ -350,7 +350,7 @@ func handle_letters(id):
 			book.confirming=false
 			if village.give(index,book.kind):
 				g.chime.play()
-			else:book.error="送礼未保存，物品仍在背包里。"
+			else:book.error=ui.t("送礼未保存，物品仍在背包里。")
 		_:return
 	g.refresh()
 
@@ -450,7 +450,7 @@ func navigate(index,bed=-1):
 	var end=Vector2i((goal*2.).round())
 	route=grid.get_point_path(start,end) if grid.is_in_boundsv(end) and not grid.is_point_solid(end) else PackedVector2Array()
 	if route.is_empty():
-		g.note("这条路暂时过不去。往旁边走几步再试试。")
+		g.note(ui.t("这条路暂时过不去。往旁边走几步再试试。"))
 		return
 	g.auto_go=false
 	g.velocity=Vector3.ZERO
@@ -469,11 +469,11 @@ func steer(dt):
 		settle_time=1.4
 		g.velocity=Vector3.ZERO
 		if destination==2:
-			g.note("到花圃了。走近花圃，点下方按钮就能照料它。")
+			g.note(ui.t("到花圃了。走近花圃，点下方按钮就能照料它。"))
 		elif destination in [3,4,5]:
-			g.note("到了，"+STOP_NAMES[destination]+"。"+("点院门口的提示送礼或读信。" if village.lit[destination-3] else "先给邻居点亮院灯吧。"))
+			g.note(ui.t("到了，%s。点院门口的提示送礼或读信。" if village.lit[destination-3] else "到了，%s。先给邻居点亮院灯吧。")%ui.t(STOP_NAMES[destination]))
 		else:
-			g.note("到了，"+STOP_NAMES[destination]+"。")
+			g.note(ui.t("到了，%s。")%ui.t(STOP_NAMES[destination]))
 		return Vector3.ZERO
 	var delta=route[0]-here()
 	var direction=Vector3(delta.x,0.,delta.y).normalized()

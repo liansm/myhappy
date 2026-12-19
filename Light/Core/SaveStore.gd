@@ -41,6 +41,9 @@ func open(legacy_path: String):
 				locked[kind] = true
 	progress = _load("progress", _progress_from(old))
 	settings = _load("settings", _settings_from(old))
+	# Old saves only had a per-session meditation language.
+	if settings.get("language") not in ["zh", "en"]:
+		settings.language = "zh"
 
 func _progress_from(old: ConfigFile) -> Dictionary:
 	var garden = {
@@ -66,7 +69,7 @@ func _progress_from(old: ConfigFile) -> Dictionary:
 
 func _settings_from(old: ConfigFile) -> Dictionary:
 	var result = {"save_version": SETTINGS_VERSION, "mute": old.get_value("play", "mute", false),
-		"music": {}, "meditation": {}}
+		"language": "zh", "music": {}, "meditation": {}}
 	for section in ["music", "meditation"]:
 		if old.has_section(section):
 			for key in old.get_section_keys(section):

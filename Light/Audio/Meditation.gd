@@ -22,7 +22,8 @@ var scene = "setup"
 var ambience = 0
 var guide = 0
 var length_index = 1
-var lang = 0
+var lang: int:
+	get: return game.language_index
 var volume = [65, 0, 85]
 var elapsed = 0.
 var preview = false
@@ -80,8 +81,8 @@ func enter():
 		p.stream_paused = true
 	var settings = game.prefs.settings.meditation
 	length_index = clampi(int(settings.get("length_index",length_index)),0,MINUTES.size()-1)
-	for key in ["ambience","lang","guide"]:
-		set(key, clampi(int(settings.get(key, get(key))), 0, 1 if key == "lang" else 3))
+	for key in ["ambience","guide"]:
+		set(key, clampi(int(settings.get(key, get(key))), 0, 3))
 	for i in volume.size():
 		volume[i] = clampi(int(settings.get("volume%d"%i, volume[i])), 0, 100)
 	scene = "setup"
@@ -119,7 +120,7 @@ func leave():
 	game.compose(true)
 
 func save_preferences():
-	for key in ["ambience","length_index","lang","guide"]:
+	for key in ["ambience","length_index","guide"]:
 		game.prefs.settings.meditation[key]=get(key)
 	for i in volume.size():
 		game.prefs.settings.meditation["volume%d"%i]=volume[i]
@@ -248,7 +249,7 @@ func select(id):
 			candidate = -1
 		"language":
 			if candidate >= 0:return
-			lang = 1-lang
+			game.apply_language("en" if lang == 0 else "zh")
 			stop_voice()
 			restore_voice()
 			save_preferences()

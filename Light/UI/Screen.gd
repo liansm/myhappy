@@ -6,7 +6,10 @@ const GOLD="ffdb91"
 const WHITE="fff9ed"
 const BLUE="172644ea"
 var regular=preload("res://Assets/Fonts/noto.ttf")
-var brush=preload("res://Assets/Fonts/title.ttf")
+const TITLES = {
+	"zh": preload("res://Assets/Textures/title_zh.svg"),
+	"en": preload("res://Assets/Textures/title_en.svg")
+}
 var serif=SystemFont.new()
 var width=1366.0
 var height=768.0
@@ -32,7 +35,15 @@ var muted=false
 var resume=false
 var auto_walk=false
 
+# Translate authored copy only. Player names and formatted text must stay literal.
+func t(source: String) -> String:
+	return TranslationServer.translate(source)
+
+func localized_texture(variants: Dictionary) -> Texture2D:
+	return variants.get(TranslationServer.get_locale(), variants.zh)
+
 func _ready():
+	auto_translate_mode=AUTO_TRANSLATE_MODE_DISABLED
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=MOUSE_FILTER_IGNORE
 
@@ -108,12 +119,18 @@ func text(strg,x,y,w,h,sz,c=WHITE,cent=false,font=null):
 	l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	return place(l,x,y,w,h)
 
+func fitted_size(value, width_limit, size_hint):
+	var result=size_hint
+	while result>15 and regular.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,result).x>width_limit:
+		result-=1
+	return result
+
 func button(id,title,x,y,w,h,light=false,sz=20):
 	var b=Button.new()
 	b.text=title
 	b.focus_mode=Control.FOCUS_NONE
 	b.add_theme_font_override("font",regular)
-	b.add_theme_font_size_override("font_size",sz)
+	b.add_theme_font_size_override("font_size",fitted_size(title,w-20,sz))
 	for mode in ["normal","hover","pressed","focus","disabled"]:
 		var f=mode=="hover" or mode=="pressed"
 		var st=style(("fffcef" if f else PAPER) if light else ("354e72f1" if f else "142746d8"),"ffdb96" if light or f else "fff5de78",int(h*.5))
@@ -137,58 +154,72 @@ func sparkle(x,y,r):
 	p.position=Vector2(x,y)
 	return p
 
-func header(home=true):
-	if home:button("home","返回标题",34,29,132,51,false,18)
-	button("lotus","音乐",width-243,29,102,51,false,19)
-	weather=button("audio","开声音" if muted else "静音",width-129,29,93,51,false,18)
+func header(home=true, walking=false):
+	if walking:
+		button("languages", "EN" if TranslationServer.get_locale()=="zh" else "中",width-470,29,52,51,false,18)
+	else:
+		button("languages",t("语言  ·  EN"),width-(390 if home else 725),29,135,51,false,18)
+	if home:button("home",t("返回标题"),34,29,132,51,false,18)
+	button("lotus",t("音乐"),width-243,29,102,51,false,19)
+	weather=button("audio",t("开声音") if muted else t("静音"),width-129,29,93,51,false,18)
 
 func opening(quality, nickname, legacy):
 	clear()
 	fade(true,"081333f8",.616)
 	fade(false,"070e2880",.27)
 	header(false)
-	button("quality","画质  ·  "+quality,width-578,29,159,51,false,18)
-	button("meditate","窗边冥想",width-406,29,151,51,false,19)
+	button("quality",t("画质  ·  %s")%t(quality),width-578,29,159,51,false,18)
+	button("meditate",t("窗边冥想"),width-406,29,151,51,false,19)
 	var cx=width*.231
 	var cy=height*.426
-	text("点亮",cx-218,cy-166,436,156,146,WHITE,true,brush)
-	sparkle(cx+166,cy-118,27)
-	sparkle(cx-142,cy-51,13)
-	sparkle(cx+190,cy-153,7)
-	for x in [cx-142,cx+75]:panel(x,cy+7,67,1,"fbd48baf","00000000",0)
-	text("L  I  G  H  T",cx-118,cy-19,236,52,23,GOLD,true,serif)
-	if nickname.is_empty():
-		text("在雨声里，写下自己的故事。",cx-233,cy+54,466,61,23,WHITE,true)
-		button("start","沿用造型  ·  取名" if legacy else "创 建 角 色",cx-148,cy+148,296,67,true,23)
-		button("yard","取名后直达小院" if legacy else "创建并直达小院",cx-148,cy+232,296,57,false,19)
-		text("已保留原来的造型与进度" if legacy else "角色档案保存在本机",cx-205,cy+304,410,40,17,"cfdbed",true)
+	for shadow in [true, false]:
+		var logo=TextureRect.new()
+		logo.texture=localized_texture(TITLES)
+		logo.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		logo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		logo.modulate=Color("06102885" if shadow else WHITE)
+		place(logo,cx-174,cy-165+(3 if shadow else 0),348,146)
+	var spread=24 if TranslationServer.get_locale()=="en" else 0
+	sparkle(cx+166+spread,cy-118,24)
+	sparkle(cx-145-spread,cy-65,12)
+	sparkle(cx+190+spread,cy-153,7)
+	for x in [cx-155,cx+88]:panel(x,cy+7,67,2,"fbd48baf","00000000",0)
+	if TranslationServer.get_locale()=="en":
+		text("RAIN JOURNAL",cx-75,cy-19,150,52,16,GOLD,true)
 	else:
-		button("profile",nickname+"   ·   角色档案",cx-223,cy+64,446,60,false,20)
-		button("start","回 到 窗 边" if resume else "开 始 故 事",cx-137,cy+157,274,64,true,23)
-		button("edit","角色捏脸",cx-137,cy+237,131 if resume else 274,54,false,19)
-		if resume:button("replay","重温故事",cx+6,cy+237,131,54,false,19)
-		button("yard","去小院   ·   风铃原野",cx-137,cy+305,274,57,false,20)
-	text("风 铃 原 野   /   雨 声 手 记",46,height-74,430,42,17,"e9def5")
-	button("quit","退出",width-148,height-86,112,51,false,18)
+		text("L  I  G  H  T",cx-118,cy-19,236,52,23,GOLD,true,serif)
+	if nickname.is_empty():
+		text(t("在雨声里，写下自己的故事。"),cx-233,cy+54,466,61,23,WHITE,true)
+		button("start",t("沿用造型  ·  取名") if legacy else t("创 建 角 色"),cx-148,cy+148,296,67,true,23)
+		button("yard",t("取名后直达小院") if legacy else t("创建并直达小院"),cx-148,cy+232,296,57,false,19)
+		text(t("已保留原来的造型与进度") if legacy else t("角色档案保存在本机"),cx-205,cy+304,410,40,17,"cfdbed",true)
+	else:
+		button("profile",t("%s   ·   角色档案")%nickname,cx-223,cy+64,446,60,false,20)
+		button("start",t("回 到 窗 边") if resume else t("开 始 故 事"),cx-137,cy+157,274,64,true,23)
+		button("edit",t("角色捏脸"),cx-137,cy+237,131 if resume else 274,54,false,19)
+		if resume:button("replay",t("重温故事"),cx+6,cy+237,131,54,false,19)
+		button("yard",t("去小院   ·   风铃原野"),cx-137,cy+305,274,57,false,20)
+	text(t("风 铃 原 野   /   雨 声 手 记"),46,height-74,430,42,17,"e9def5")
+	button("quit",t("退出"),width-148,height-86,112,51,false,18)
 
 func quality_panel(presets, selected):
 	clear()
 	fade(true,"081333f8",.616)
 	fade(false,"070e2880",.27)
-	text("风 铃 原 野   /   雨 声 手 记",46,height-74,430,42,17,"e9def5")
+	text(t("风 铃 原 野   /   雨 声 手 记"),46,height-74,430,42,17,"e9def5")
 	var x=width*.25-272
 	var y=(height-371)*.5
 	panel(x,y,544,371,"111e38fa","ffdb915c",28)
 	sparkle(x+42,y+44,14)
-	text("原野画质",x+66,y+20,240,48,26,WHITE)
-	button("quality","返回",x+405,y+19,108,48,false,18)
+	text(t("原野画质"),x+66,y+20,240,48,26,WHITE)
+	button("quality",t("返回"),x+405,y+19,108,48,false,18)
 	for i in presets.size():
 		var id=presets.keys()[i]
 		var preset=presets[id]
 		var top=y+91+int(i/2.0)*124
 		var left=x+30+(i%2)*250
-		button("preset_"+id,preset.name+("   ·   使用中" if id==selected else ""),left,top,234,64,id==selected,21)
-		text("草地 %d 米    阴影 %d 米"%[preset.grass_range,preset.shadow_range],left,top+67,234,40,16,GOLD,true)
+		button("preset_"+id,t(preset.name)+(t("   ·   使用中") if id==selected else ""),left,top,234,64,id==selected,21)
+		text(t("草地 %d 米    阴影 %d 米")%[preset.grass_range,preset.shadow_range],left,top+67,234,40,16,GOLD,true)
 	panel(x+32,y+77,480,1,"ffdb913a","00000000",0)
 
 func dialogue(name_,line,choices,object_name="",mode=0):
@@ -201,47 +232,47 @@ func dialogue(name_,line,choices,object_name="",mode=0):
 	sparkle(x+43,y+42,13)
 	text(name_,x+69,y+15,450,53,25,GOLD)
 	panel(x+95+regular.get_string_size(name_,HORIZONTAL_ALIGNMENT_LEFT,-1,25).x,y+42,111,1,"f3d58a76","00000000",0)
-	var l=text(line,x+42,y+62,690,88,23)
+	var l=text(t(line),x+42,y+62,690,88,23)
 	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_constant_override("line_spacing",6)
 	for i in choices.size():
-		button("choice"+str(i),choices[i],x+762,y+(55 if choices.size()==1 else 21+67*i),322,55,i==0 and choices.size()==1,20)
+		button("choice"+str(i),t(choices[i]),x+762,y+(55 if choices.size()==1 else 21+67*i),322,55,i==0 and choices.size()==1,20)
 	if object_name!="":
-		tea_mark=button("choice0",object_name,0,0,145,48,true,17)
+		tea_mark=button("choice0",t(object_name),0,0,145,48,true,17)
 	if mode>0:
-		text("第 一 章    ·    听 雨 的 人",194,30,400,51,17)
+		text(t("第 一 章    ·    听 雨 的 人"),194,30,400,51,17)
 
 func roam(got):
 	clear()
-	header()
-	button("meditate","窗边冥想",width-406,29,151,51,false,19)
-	task=panel((width-418)/2,27,418,58,"132441cc","fff2d244",30)
-	goal=text("",(width-418)/2,27,418,58,20,GOLD,true)
+	header(true,true)
+	button("meditate",t("窗边冥想"),width-406,29,151,51,false,19)
+	task=panel((width-370)/2,27,370,58,"132441cc","fff2d244",30)
+	goal=text("",(width-370)/2,27,370,58,20,GOLD,true)
 	stick=panel(66,height-227,158,158,"17264268","fffcf29c",79)
 	knob=panel(117,height-176,56,56,"fff5d9cf","ffffffff",29)
-	text("移动" if OS.has_feature("mobile") else "W A S D   移动",49,height-68,191,43,17,WHITE,true)
-	run_button=button("run","奔跑",width-171,height-195,114,114,true,23)
-	jump_button=button("jump","跳跃",width-166,height-318,104,104,false,22)
+	text(t("移动") if OS.has_feature("mobile") else t("W A S D   移动"),49,height-68,191,43,17,WHITE,true)
+	run_button=button("run",t("奔跑"),width-171,height-195,114,114,true,23)
+	jump_button=button("jump",t("跳跃"),width-166,height-318,104,104,false,22)
 	jump_button.action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
-	button("wave","挥手",width-293,height-302,102,65,false,20)
-	road_button=button("auto","沿路走",width-348,height-159,152,59)
+	button("wave",t("挥手"),width-293,height-302,102,65,false,20)
+	road_button=button("auto",t("沿路走"),width-348,height-159,152,59)
 	if not OS.has_feature("mobile"):
-		text("G  挥手    ·    空格  跳跃    ·    Shift  奔跑",width-403,height-67,363,39,17,WHITE,true)
+		text(t("G  挥手    ·    空格  跳跃    ·    Shift  奔跑"),width-403,height-67,363,39,17,WHITE,true)
 	message=panel((width-580)/2,height-114,580,62,"172644dc","ffe8ab75",31)
 	tip=text("",(width-580)/2,height-114,580,62,19,WHITE,true)
-	hint=text("拖动空白处转动视角" if OS.has_feature("mobile") else "拖动空白处转动视角    ·    R 视角归位    ·    H 隐藏界面",width*.5-297,height-53,594,42,16,"fff4d5",true)
+	hint=text(t("拖动空白处转动视角") if OS.has_feature("mobile") else t("拖动空白处转动视角    ·    R 视角归位    ·    H 隐藏界面"),width*.5-297,height-53,594,42,16,"fff4d5",true)
 	update_goal(got,true)
 
 func update_goal(got,indoors):
 	if not is_instance_valid(goal):return
 	hint.visible=not indoors
-	goal.text="穿过敞开的门" if indoors else ("沿小路拾起星光     "+str(got)+"  /  4" if got<4 else "花园漫游    ·    星光已集齐")
-	for c in get_children():
-		if c is Button and c.text in ["沿路走","停下来"]:c.text="停下来" if auto_walk else "沿路走"
+	goal.text=t("穿过敞开的门") if indoors else (t("沿小路拾起星光     %d  /  4")%got if got<4 else t("花园漫游    ·    星光已集齐"))
+	road_button.text=t("停下来") if auto_walk else t("沿路走")
 
 func note(value):
 	if not is_instance_valid(tip):return
 	tip.text=value
+	if value!="":tip.add_theme_font_size_override("font_size",fitted_size(value,tip.size.x-32,19))
 	message.visible=value!=""
 	tip.visible=value!=""
 
@@ -259,8 +290,8 @@ func preview(x):
 	)
 	var cx=mirror_x
 	panel(cx-205,height-105,410,62,"0e1e40d6","ffffff42",31)
-	text("左右拖动，转动角色",cx-135,height-105,270,62,18,WHITE,true)
-	button("front","回正",cx+99,height-98,96,48,false,17)
+	text(t("左右拖动，转动角色"),cx-135,height-105,270,62,18,WHITE,true)
+	button("front",t("回正"),cx+99,height-98,96,48,false,17)
 	sparkle(cx-163,height-74,11)
 
 func mirror(data,slot,tab,lit,changed,nickname,creating):
@@ -269,21 +300,21 @@ func mirror(data,slot,tab,lit,changed,nickname,creating):
 	var x=width-566.
 	var y=(height-696.)*.5
 	preview(x)
-	button("cancel_face","上一步" if creating else "取消",41,36,118,53,false,19)
-	button("expression","预览初遇" if lit else "预览微笑",x-193,36,156,53,false,19)
+	button("cancel_face",t("上一步") if creating else t("取消"),41,36,118,53,false,19)
+	button("expression",t("预览初遇") if lit else t("预览微笑"),x-193,36,156,53,false,19)
 	panel(x,y,524,696,"101d3afa","bdcced75",32)
 	sparkle(x+41,y+46,15)
-	text("角色捏脸",x+68,y+18,250,54,28,PAPER)
-	edit_status=text("造型  %02d"%(slot+1) if creating else ("未保存" if changed else nickname),x+213,y+22,280,49,17,"c5d2eb",true)
+	text(t("角色捏脸"),x+68,y+18,250,54,28,PAPER)
+	edit_status=text(t("造型  %02d")%(slot+1) if creating else (t("未保存") if changed else nickname),x+213,y+22,280,49,17,"c5d2eb",true)
 	if creating:
 		preload("res://UI/ProfileView.gd").steps(self,x+37,y+90,1)
 	else:
 		for i in 3:
-			var b=button("slot"+str(i),"造型  0"+str(i+1),x+28+i*159,y+86,149,52,i==slot,19)
+			var b=button("slot"+str(i),t("造型  %02d")%(i+1),x+28+i*159,y+86,149,52,i==slot,19)
 			b.name="Slot"+str(i)
 	for i in 3:
 		var active=i==tab
-		var b=button("tab"+str(i),["脸型","五官","发型"][i],x+28+i*159,y+153,149,52,false,20)
+		var b=button("tab"+str(i),[t("脸型"),t("五官"),t("发型")][i],x+28+i*159,y+153,149,52,false,20)
 		b.name="Tab"+str(i)
 		b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 		b.add_theme_color_override("font_color",Color(GOLD if active else "c1cde5"))
@@ -294,22 +325,22 @@ func mirror(data,slot,tab,lit,changed,nickname,creating):
 		0:
 			for i in 3:
 				var k=["width","jaw","chin"][i]
-				slider(k,["脸宽","下颌饱满度","下巴长度"][i],data[k],left,y+224+i*62)
-			swatches("skin","肤色",Look.SKINS,data.skin,left,y+418)
-			variants("cheek","脸颊",["腮红","雀斑","星星"],data.cheek,left,y+492)
+				slider(k,[t("脸宽"),t("下颌饱满度"),t("下巴长度")][i],data[k],left,y+224+i*62)
+			swatches("skin",t("肤色"),Look.SKINS,data.skin,left,y+418)
+			variants("cheek",t("脸颊"),[t("腮红"),t("雀斑"),t("星星")],data.cheek,left,y+492)
 		1:
 			for i in 5:
 				var k=["size","distance","tilt","brow","smile"][i]
-				slider(k,["眼睛大小","眼距","眼尾角度","眉形","嘴巴宽度"][i],data[k],left,y+222+i*55)
-			swatches("iris","瞳色",Look.IRIS,data.iris,left,y+496)
+				slider(k,[t("眼睛大小"),t("眼距"),t("眼尾角度"),t("眉形"),t("嘴巴宽度")][i],data[k],left,y+222+i*55)
+			swatches("iris",t("瞳色"),Look.IRIS,data.iris,left,y+496)
 		2:
-			variants("bangs","刘海",["自然","中分","短刘海"],data.bangs,left,y+258)
-			slider("length","发长",data.length,left,y+350)
-			swatches("hair","发色",Look.HAIR,data.hair,left,y+450)
+			variants("bangs",t("刘海"),[t("自然"),t("中分"),t("短刘海")],data.bangs,left,y+258)
+			slider("length",t("发长"),data.length,left,y+350)
+			swatches("hair",t("发色"),Look.HAIR,data.hair,left,y+450)
 	panel(x+28,y+568,467,1,"ffffff29","00000000",0)
-	button("reset_face","恢复预设" if creating else "恢复原版",x+28,y+598,132,62,false,18)
-	button("random_face","随机捏脸",x+171,y+598,132,62,false,18)
-	button("save_face","下一步  ·  取名" if creating else "保存并使用",x+314,y+598,181,62,true,20)
+	button("reset_face",t("恢复预设") if creating else t("恢复原版"),x+28,y+598,132,62,false,18)
+	button("random_face",t("随机捏脸"),x+171,y+598,132,62,false,18)
+	button("save_face",t("下一步  ·  取名") if creating else t("保存并使用"),x+314,y+598,181,62,true,20)
 
 func slider(key,title,amount,x,y):
 	text(title,x,y,126,52,19)

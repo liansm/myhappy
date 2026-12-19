@@ -11,6 +11,7 @@ var PATH="user://Light.ini" if not OS.get_cmdline_user_args().has("--review") el
 var girl=Hero.new()
 var valley=Valley.new()
 var ui=Screen.new()
+var languages=preload("res://UI/LanguageMenu.gd").new()
 var meditation=preload("res://Audio/Meditation.gd").new()
 var lotus=preload("res://Audio/Lotus.gd").new()
 var trip=preload("res://Gameplay/FieldTrip.gd").new()
@@ -20,6 +21,9 @@ const Dialogue = preload("res://Data/dialogues.json")
 var prefs=SaveStore.new()
 const Profile=preload("res://Core/CharacterProfile.gd")
 var creator=preload("res://Gameplay/CharacterCreator.gd").new()
+# Audio tables are ordered Chinese, English.
+var language_index: int:
+	get: return int(prefs.settings.language=="en")
 var nickname: String:
 	get: return prefs.progress.character.get("name","")
 var music
@@ -74,6 +78,7 @@ func _ready():
 		prefs.defaults()
 	else:
 		prefs.open(PATH)
+	apply_language(prefs.settings.language)
 	load_looks()
 	saved=prefs.progress.story.lit
 	mute=prefs.settings.mute
@@ -93,6 +98,9 @@ func _ready():
 	var layer=CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(ui)
+	layer.add_child(languages)
+	languages.hide()
+	languages.picked.connect(close_languages)
 	ui.picked.connect(action)
 	ui.tuned.connect(adjust_face)
 	ui.turned.connect(func(dx):turning=wrapf(turning+dx*.0085,-PI,PI))
@@ -110,6 +118,20 @@ func _ready():
 	if OS.get_cmdline_user_args().has("--review"):review()
 	if OS.has_feature("editor") and OS.get_cmdline_user_args().has("--model"):export_model()
 
+func apply_language(code):
+	prefs.settings.language=code
+	TranslationServer.set_locale(code)
+	get_window().title="Light" if code=="en" else ProjectSettings.get_setting("application/config/name")
+
+func close_languages(code=""):
+	languages.hide()
+	get_tree().quit_on_go_back=true
+	if code in ["zh","en"] and code!=prefs.settings.language:
+		apply_language(code)
+		prefs.save_settings()
+		refresh()
+		if mode=="walk":trip.update(0.)
+
 func sound(stream,db,loop=true):
 	var a=AudioStreamPlayer.new()
 	a.stream=stream
@@ -121,6 +143,7 @@ func sound(stream,db,loop=true):
 	return a
 
 func opening():
+	languages.hide()
 	creator.stage=""
 	get_tree().quit_on_go_back=true
 	girl.play_gesture("")
@@ -161,7 +184,7 @@ func refresh():
 			if quality_menu:ui.quality_panel(valley.Presets.data,valley.quality_id)
 			else:ui.opening(valley.quality.name,nickname,prefs.has_legacy_progress())
 			if not prefs.locked.is_empty() or not prefs.failed.is_empty():
-				ui.text("保存失败，请重试",ui.width-490,ui.height-86,320,51,19,ui.GOLD,true)
+				ui.text(ui.t("保存失败，请重试"),ui.width-490,ui.height-86,320,51,19,ui.GOLD,true)
 		"create":creator.view.render(ui,creator)
 		"edit":ui.mirror(drafts[selected],selected,tab_index,lit_preview,drafts!=looks or selected!=active_look,nickname,creator.stage=="face")
 		"story":dialogue()
@@ -173,25 +196,33 @@ func refresh():
 				ui.note("")
 			trip.attach()
 		"end":ui.ending(nickname)
+	if languages.visible:languages.render()
 
 func dialogue():
 	var scene=Dialogue.data[step]
-	ui.dialogue(nickname if scene.speaker=="player" else scene.speaker,scene.lines[mini(reply,scene.lines.size()-1)],scene.choices,scene.action,1)
+	ui.dialogue(nickname if scene.speaker=="player" else ui.t(scene.speaker),scene.lines[mini(reply,scene.lines.size()-1)],scene.choices,scene.action,1)
 
 func save_progress():
 	if prefs.save_progress()!=OK:
-		note("保存失败，请重试")
+		note(ui.t("保存失败，请重试"))
 
 func toggle_mute():
 	mute=not mute
 	AudioServer.set_bus_mute(0,mute)
 	ui.muted=mute
-	if is_instance_valid(ui.weather):ui.weather.text="开声音" if mute else "静音"
+	if is_instance_valid(ui.weather):ui.weather.text=ui.t("开声音") if mute else ui.t("静音")
 	prefs.settings.mute=mute
 	prefs.save_settings()
 
 func action(id):
-	if lotus.opened:return
+	if lotus.opened or languages.visible:return
+	if id=="languages" and not quality_menu and (mode in ["title","story","end"] or (mode=="walk" and trip.panel=="")):
+		stick_id=-2
+		look_id=-2
+		stick_pos=Vector2.ZERO
+		get_tree().quit_on_go_back=false
+		languages.render()
+		return
 	if mode=="title" and id=="quality":
 		quality_menu=not quality_menu
 		refresh()
@@ -285,25 +316,28 @@ func action(id):
 			refresh()
 		"run":
 			running=not running
-			for child in ui.get_children():
-				if child is Button and child.text in ["奔跑","步行"]:child.text="步行" if running else "奔跑"
+			ui.run_button.text=ui.t("步行") if running else ui.t("奔跑")
 		"auto":
 			auto_go=not auto_go
 			auto_index=0
 			if girl.position.z< -2.56:auto_index=2
 			if auto_go and got==4:
 				auto_go=false
-				note("已经集齐啦。可以自由走走，也可以回到屋子。")
+				note(ui.t("已经集齐啦。可以自由走走，也可以回到屋子。"))
 			ui.auto_walk=auto_go
 			ui.update_goal(got,indoors)
 
 func _notification(what):
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and not lotus.opened:
-		if not creator.stage.is_empty():creator.back()
+		if languages.visible:close_languages()
+		elif not creator.stage.is_empty():creator.back()
 		elif mode=="edit":opening()
 		elif mode=="walk" and trip.panel!="":action("close")
 
 func _unhandled_input(e):
+	if languages.visible:
+		if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:close_languages()
+		return
 	if quality_menu:
 		if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:action("quality")
 		return
@@ -361,6 +395,7 @@ func _unhandled_input(e):
 	if e is InputEventMouseMotion and e.button_mask&MOUSE_BUTTON_MASK_LEFT:drag(-1,e.position,e.relative)
 
 func _input(e):
+	if languages.visible:return
 	if mode=="meditation" and meditation.curtain.consume(e):
 		get_viewport().set_input_as_handled()
 		return
@@ -490,10 +525,10 @@ func moving(dt):
 	if indoors and not valley.in_house(girl.position):
 		indoors=false
 		valley.village.visit()
-		note(nickname+"  ·  原来雨后的风，是青草的味道。")
+		note(nickname+ui.t("  ·  原来雨后的风，是青草的味道。"))
 	elif not indoors and valley.in_house(girl.position):
 		indoor_reset()
-		note(nickname+"  ·  回来啦。窗边的位子还在。")
+		note(nickname+ui.t("  ·  回来啦。窗边的位子还在。"))
 	ui.auto_walk=auto_go
 	ui.update_goal(got,indoors)
 	trip.update(dt)
@@ -501,13 +536,13 @@ func moving(dt):
 	if (auto_go or trip.target!=-1) and footspeed<.07 and velocity.length()>.5:
 		trip.cancel()
 		auto_go=false
-		note("前面有东西挡住了，换个方向走走吧。")
+		note(ui.t("前面有东西挡住了，换个方向走走吧。"))
 	var reach=girl.position+Vector3.UP*(1.-jump_height)
 	for i in 4:
 		var b=valley.blooms[i]
 		if trip.target==-1 and b.visible and b.position.distance_to(reach)<.92:
 			b.visible=false;got+=1;chime.play()
-			note(["好像踩进了一小片阳光。","你听，树上有只鸟在唱歌。","想跑就跑吧，不用赶到哪里去。","把今天的风，夹进雨声手记。"][got-1])
+			note(ui.t(["好像踩进了一小片阳光。","你听，树上有只鸟在唱歌。","想跑就跑吧，不用赶到哪里去。","把今天的风，夹进雨声手记。"][got-1]))
 			if got==4:auto_go=false
 	if got==4 and not done and not airborne:
 		done=true
@@ -590,7 +625,7 @@ func _process(delta):
 	simulate(delta if mode=="meditation" else minf(delta,.05))
 
 func simulate(dt):
-	if lotus.opened:return
+	if lotus.opened or languages.visible:return
 	if mode=="meditation":
 		meditation.tick(dt)
 		return
@@ -616,7 +651,7 @@ func simulate(dt):
 		if up>=1:
 			for b in valley.blooms:b.visible=true
 			mode="walk";refresh()
-			note("向右走到门口，或点「沿路走」自动出门。")
+			note(ui.t("向右走到门口，或点「沿路走」自动出门。"))
 	elif mode=="walk":
 		notice_time-=dt
 		if notice_time<=0:ui.note("")
@@ -662,6 +697,16 @@ func forward_time(frames):
 func review():
 	debug_shots=true
 	saved=false;opening()
+	# Exercise the packaged translation and logo, then run the usual Chinese review.
+	action("languages")
+	languages.picked.emit("en")
+	if ui.t("返回标题")!="Main menu" or ui.localized_texture(ui.TITLES)!=ui.TITLES.en or meditation.lang!=1:
+		get_tree().quit(23)
+		return
+	await shot("title_en")
+	action("languages")
+	languages.picked.emit("zh")
+	print("CHECK bundled languages passed")
 	if nickname.is_empty():
 		action("start")
 		if creator.stage=="pick":
@@ -874,7 +919,7 @@ func adjust_face(key,value):
 	if mode!="edit":return
 	drafts[selected][key]=value
 	girl.apply_look(drafts[selected])
-	if creator.stage.is_empty():ui.edit_status.text="未保存" if drafts!=looks or selected!=active_look else nickname
+	if creator.stage.is_empty():ui.edit_status.text=ui.t("未保存") if drafts!=looks or selected!=active_look else nickname
 
 func editor_action(id):
 	match id:
@@ -887,7 +932,7 @@ func editor_action(id):
 				creator.show_stage("name")
 				return
 			if prefs.save_character(nickname,selected,girl.outfit,drafts)!=OK:
-				ui.edit_status.text="保存失败，请重试"
+				ui.edit_status.text=ui.t("保存失败，请重试")
 				return
 			load_looks()
 			opening()

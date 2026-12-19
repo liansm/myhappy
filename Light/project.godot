@@ -2,12 +2,16 @@ config_version=5
 
 [application]
 config/name="点亮 Light"
-config/version="0.8.6"
+config/version="0.8.7"
 config/description="我的雨声手记 · 风铃原野"
 run/main_scene="res://Light.tscn"
 boot_splash/bg_color=Color(0.04,0.065,0.14,1)
 boot_splash/show_image=false
 config/icon="res://Assets/Textures/light.svg"
+[internationalization]
+locale/fallback="zh"
+locale/translations=PackedStringArray("res://Data/en.po")
+
 [display]
 window/size/viewport_width=1366
 window/size/viewport_height=768

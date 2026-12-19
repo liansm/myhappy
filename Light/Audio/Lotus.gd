@@ -40,7 +40,7 @@ func _ready():
 	repeat_one = game.prefs.settings.music.get("repeat",false)
 
 func language():
-	return med.lang if game.mode == "meditation" else 0
+	return game.language_index
 
 func title():
 	return TITLES[language()][maxi(0,selected)]

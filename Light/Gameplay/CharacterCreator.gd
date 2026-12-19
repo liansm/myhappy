@@ -73,7 +73,7 @@ func handle(id):
 			nickname = view.input.text
 			error = Profile.name_error(nickname)
 			if not error.is_empty():
-				view.show_error(error)
+				view.show_error(game.ui.t(error))
 				return
 			nickname = nickname.strip_edges()
 			show_stage("confirm")
@@ -81,7 +81,7 @@ func handle(id):
 			if stage != "confirm": return
 			if game.prefs.save_character(nickname, game.selected, outfit, game.drafts) != OK:
 				error = "未能保存，请检查存档后重试"
-				view.show_error(error)
+				view.show_error(game.ui.t(error))
 				return
 			game.load_looks()
 			game.opening()

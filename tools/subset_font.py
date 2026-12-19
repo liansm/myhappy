@@ -16,7 +16,7 @@ codepoints = set(TTFont(output).getBestCmap())
 for start, stop in [(0x20,0x7f), (0x3400,0x4dc0), (0x4e00,0xa000)]:
     codepoints.update(range(start, stop))
 for path in root.rglob("*"):
-    if path.suffix in {".gd", ".json"}:
+    if path.suffix in {".gd", ".json", ".po"}:
         codepoints.update(ord(c) for c in path.read_text(encoding="utf8") if ord(c) >= 32)
 
 font = TTFont(args.source)
