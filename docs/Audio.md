@@ -25,7 +25,7 @@
 | 男声 2 | 温厚 | Warm | `zh3`、`en3` | Ryan |
 | 男声 3 | 清朗 | Clear | `zh5`、`en5` | Dylan（中）、Aiden（英） |
 
-[Voices](../Light/Assets/Audio/Voices/) 中共有 432 条配音。文件末尾两位为从 00 开始的引导词编号。例如 `zh0_12.ogg` 是「轻柔」的「自然呼吸」第一句。试听用当前引导的前两句。确认后，同一语言下更换引导、暂停、黑屏和继续都保留所选音色。`voice_zh` 和 `voice_en` 分别保存选择，0 表示仅文字，1 至 6 对应文件编号加一。切换语言时按对应语言的偏好播放。
+[Voices](../Light/Assets/Audio/Voices/) 中共有 432 条配音。文件末尾两位为从 00 开始的引导词编号。例如 `zh0_12.ogg` 是「轻柔」的「自然呼吸」第一句。试听用当前引导的前两句。确认后，同一语言下更换引导、暂停、继续或开启「专注」都会保留所选音色。`voice_zh` 和 `voice_en` 分别保存选择，0 表示仅文字，1 至 6 对应文件编号加一。切换语言时按对应语言的偏好播放。
 
 1 分钟练习使用每组的第 1、2、6、7、11、12 句，其他时长使用全部 12 句。练习越长，中间各句的间隔越长，最后一句在结束前 10 秒开始。改动文字或顺序后，需同步更新相应语音。
 
@@ -38,5 +38,5 @@
 1. **生成引导**　在独立的 Python 环境中安装 `qwen-tts==0.1.1`、`soundfile` 和适配本机 CUDA 的 PyTorch。本次使用 Python 3.12、PyTorch 2.8.0。将上述模型含语音分词器下载至 `.engine/audio/qwen3-custom/`。从仓库根目录运行 `python tools/guides.py`，原始录音写入 `.engine/audio/guided_fixed/`。加 `--samples` 仅生成「自然呼吸」前两句，写入 `.engine/audio/audition/`。可用 `--voices zh0 zh1 --indices 12 --seed 1285` 单独重做。显存紧张时可调小 `--batch`。
 2. **处理声音**　在安装了 `numpy scipy soundfile pyloudnorm imageio-ffmpeg` 的环境中运行 `python tools/master_audio.py voice`。脚本先检查整套原始录音再写入游戏。模型仍有随机性，需检查句首残音、漏读、读音和停顿，异常时保留同一参考音色并换种子重做。
 3. **检查音色**　另装 `sherpa-onnx`，将 [3D-Speaker CAMPPlus 模型](https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx) 放到本地。运行 `python tools/check_voices.py 模型文件路径`。每句与同音色其余 35 句的平均声纹及同语言另五种音色比较。分数用于筛查混入的声音，仍应连续试听整组的语气和节奏。
-4. **检查播放**　用 Godot 重新导入声音。运行 [.qa/meditation.gd](../.qa/meditation.gd) 和 [.qa/dark_screen.gd](../.qa/dark_screen.gd)，检查两句试听、确认与取消、跨句播放、字幕宽度和黑屏唤醒。
+4. **检查播放**　用 Godot 重新导入声音。运行 [.qa/meditation.gd](../.qa/meditation.gd) 和 [.qa/dark_screen.gd](../.qa/dark_screen.gd)，检查两句试听、确认与取消、跨句播放、字幕宽度和「专注」的唤醒操作。
 5. **单独更新环境声**　需要更换环境声时，将上表三个作品的高质量 MP3 预览按编号存入 `.engine/audio/`，运行 `python tools/master_audio.py field`。

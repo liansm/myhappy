@@ -549,11 +549,11 @@ func session():
 		ui.button("leave",words("返回游戏","Return to game"),x+306,y+610,232,61,true,20)
 	else:
 		if not paused:
-			ui.button("dark", words("黑屏聆听","Dark screen"),ui.width-357,27,166,52,false,19)
+			ui.button("dark",words("专注","Focus"),ui.width-309,27,118,52,false,19)
 		if paused:cue_label.text = words("已暂停，想继续时再回来。","Paused. Come back whenever you like.")
 		ui.button("time",words("显示时间","Show timer") if hidden_time else words("隐藏时间","Hide timer"),x+7,y+615,176,58,false,19)
 		ui.button("pause",words("继续","Resume") if paused else words("暂停","Pause"),x+195,y+612,206,64,true,22)
 		ui.button("adjust",words("声音与引导","Mix & guide"),x+413,y+615,176,58,false,19)
-		var hint = words("黑屏后轻触屏幕，或按任意键唤醒。","In dark mode, tap or press any key to wake.")
+		var hint = words("点「专注」让画面变暗，轻触屏幕或按任意键返回。","Focus dims the screen. Tap or press any key to return.")
 		if paused:hint = words("想动一动也可以，随时都能离开。","Move as you like. You can leave at any time.")
 		ui.text(hint,x,y+697,596,38,17,"deeaff",true)

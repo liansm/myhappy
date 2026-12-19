@@ -38,11 +38,11 @@
 
 **v0.8.6 · 冥想音色**　选一组引导词，再点[选择音色](Media/Screenshots/Voices.png)。女声和男声各三种，点选即可连听两句。确认后，整段引导沿用同一个声音。中文和英文分别记住选择，也可以选「仅文字」。
 
-**v0.8.5 · 炉火与长时冥想**　新增 15、30、45 和 60 分钟。开启[黑屏聆听](Media/Screenshots/DarkListening.png)，黑色背景中央会保留声音名称、圆环、计时和引导词。选「炉火」还能看到摇曳的火苗和火星。本地演示见 `Media/Videos/Firelight.mp4`。
+**v0.8.5 · 炉火与长时冥想**　新增 15、30、45 和 60 分钟。开启[专注](Media/Screenshots/DarkListening.png)，黑色背景中央会保留声音名称、圆环、计时和引导词。选「炉火」还能看到摇曳的火苗和火星。本地演示见 `Media/Videos/Firelight.mp4`。
 
-**v0.8.4 · 切换窗口继续冥想**　切到其他窗口工作时，计时、引导语和背景声会继续，已开启的黑屏也会保留。手动暂停后，切回游戏时仍保持暂停。
+**v0.8.4 · 切换窗口继续冥想**　切到其他窗口工作时，计时、引导语和背景声会继续，「专注」也会保持开启。手动暂停后，切回游戏时仍保持暂停。
 
-**v0.8.3 · 黑屏聆听**　冥想时点「黑屏聆听」，画面会渐暗，声音和计时保持正常。按任意键、点击鼠标或轻触屏幕，跟随[星光](Media/Screenshots/Wake.png)回到窗边。计时结束也会自动恢复。重新编写了中英文引导词，更新了男女声的 144 条离线配音。详见[冥想操作](docs/试玩说明.md#窗边冥想)。
+**v0.8.3 · 专注**　冥想时点「专注」，画面会渐暗，声音和计时保持正常。按任意键、点击鼠标或轻触屏幕，跟随[星光](Media/Screenshots/Wake.png)回到窗边。计时结束也会自动恢复。重新编写了中英文引导词，更新了男女声的 144 条离线配音。详见[冥想操作](docs/试玩说明.md#窗边冥想)。
 
 ![窗边冥想](Media/Screenshots/Meditation.png)
 
@@ -67,7 +67,7 @@
 
 仓库不包含引擎、签名密钥、安装包、可再生成的导出目录和本地录像。使用仓库中的音频即可直接运行游戏。若需重新合成配乐，可在安装 NumPy 后从仓库根目录运行 `python tools/score.py`。
 
-在本地可对比中英文男女声试听 `Media/Audio/GuidesZH.mp3` 与 `Media/Audio/GuidesEN.mp3`。带环境声的预览是 `Media/Audio/Listen.mp3` 和 `Media/Videos/Meditation.mp4`。见[录音来源与配音制作](docs/Audio.md)。用 Godot 4.8 运行 `.qa/meditation.gd` 可检查声音切换、计时、引导和场景返回。黑屏和唤醒测试见 [.qa/dark_screen.gd](.qa/dark_screen.gd)。脚本需要图形环境，通过 `--path Light --script` 传入脚本绝对路径。
+在本地可对比中英文男女声试听 `Media/Audio/GuidesZH.mp3` 与 `Media/Audio/GuidesEN.mp3`。带环境声的预览是 `Media/Audio/Listen.mp3` 和 `Media/Videos/Meditation.mp4`。见[录音来源与配音制作](docs/Audio.md)。用 Godot 4.8 运行 `.qa/meditation.gd` 可检查声音切换、计时、引导和场景返回。「专注」和唤醒测试见 [.qa/dark_screen.gd](.qa/dark_screen.gd)。脚本需要图形环境，通过 `--path Light --script` 传入脚本绝对路径。
 
 ## 微光 · 小满的雨声手记（旧版网页）
 
