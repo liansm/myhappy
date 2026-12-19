@@ -16,7 +16,7 @@ func run():
 		files.append(house.file)
 	for tree in world.trees:
 		files.append(tree.file)
-	for kind in ["garden", "quality", "dialogues"]:
+	for kind in ["garden", "quality", "dialogues", "letters"]:
 		var data = JSON.parse_string(FileAccess.get_file_as_string(directory.path_join(kind+".json")))
 		if data != load("res://Data/"+kind+".json").data:
 			printerr("FAIL data ",kind)

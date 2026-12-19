@@ -12,6 +12,7 @@ var near=-1
 var panel=""
 var seed_page=0
 var bag=preload("res://UI/Backpack.gd").new()
+var book=preload("res://UI/LetterBook.gd").new()
 var selected=0
 var last_category="bag"
 var plot_timer=0.
@@ -59,7 +60,24 @@ func previewing():
 func free_bed():
 	return not g.indoors and near in [1,2,3] and village.plant_ids[near-1]<0
 
+func at_home(index):
+	return not g.indoors and not g.airborne and target==-1 and find_near()==index+4
+
+func open_letters(index=-1,preferred=-1):
+	if g.airborne:g.settle_jump()
+	var nearby=find_near()-4
+	if index<0 and nearby>=0 and not g.indoors:index=nearby
+	if index<0 and preferred>=0:
+		var item=village.catalog.plants[preferred].item_id
+		index=village.catalog.neighbors.find_custom(func(h):return not village.state.received(h.id,item))
+	if index<0:index=book.home_index
+	book.choose(village,index,preferred)
+	show_panel("letters")
+
 func attach():
+	if panel=="letters":
+		book.render(ui,self)
+		return
 	if panel in ["bag","harvest"]:
 		ui.clear()
 		bag.render(ui,self)
@@ -143,7 +161,7 @@ func update(dt):
 				action_button.text=label+("   ·   已浇水" if watered else "   ·   浇水")
 	elif near>=4:
 		var i=near-4
-		action_button.text=village.NAMES[i]+("   ·   灯已点亮" if village.lit[i] else "   ·   点亮院灯")
+		action_button.text=village.NAMES[i]+("   ·   送礼与回信" if village.lit[i] else "   ·   点亮院灯")
 	if target!=-1 or g.got==4:
 		ui.road_button.text="停下来" if target!=-1 else ("去点灯" if lit<3 else "回小院")
 
@@ -188,7 +206,7 @@ func interact():
 			selected=kind
 			if harvest:
 				last_category="harvest"
-				g.note("%s × 1，种子 × %d。打开背包，装饰书店窗边吧。" % [label,village.catalog.crops.seeds_per_harvest])
+				g.note("%s × 1，种子 × %d。可以装饰窗边，也能送给邻居。" % [label,village.catalog.crops.seeds_per_harvest])
 			else:
 				g.note(label+"喝饱了水，最多能提前 %d 秒成熟。" % village.catalog.crops.water_seconds)
 			g.girl.play_gesture("nod")
@@ -196,12 +214,14 @@ func interact():
 		_:
 			var i=near-4
 			if village.lit[i]:
-				g.note("你留的那盏灯，还在暖暖地亮着。")
+				open_letters(i)
 				return
-			village.light_gate(i)
+			if not village.light_gate(i):
+				g.note("点灯未保存，请重试。")
+				return
 			g.girl.play_gesture("nod")
 			g.chime.play()
-			g.note("你为"+village.NAMES[i]+"留了一盏灯，窗子也亮起来了。")
+			g.note(village.NAMES[i]+"的灯亮了。再点一次，可以送礼和读信。")
 
 func show_panel(kind):
 	var was_bag=panel in ["bag","harvest"]
@@ -273,7 +293,8 @@ func overlay():
 	ui.panel(cx-466,cy-318,932,636,"102944fa","ffe6ae99",35)
 	ui.sparkle(cx-410,cy-263,15)
 	ui.text("风铃原野",cx-380,cy-298,254,66,31,ui.GOLD)
-	ui.text("离线邻居   ·   选择地点自动前往",cx-96,cy-291,375,54,19)
+	ui.text("离线邻居   ·   选地点前往",cx-188,cy-291,256,54,18)
+	ui.button("letters","邻里来信" if OS.has_feature("mobile") else "邻里来信  L",cx+102,cy-290,184,52,false,19)
 	ui.button("close","返回",cx+304,cy-290,127,52,false,19)
 	var marks=[Vector2(0,168),Vector2(-232,168),Vector2(230,168),Vector2(-289,-10),Vector2(99,-46),Vector2(303,-163),Vector2(-105,-180)]
 	var center=Vector2(cx,cy)
@@ -286,14 +307,61 @@ func overlay():
 	for i in marks.size():
 		var pt=marks[i]+center
 		var title=STOP_NAMES[i]
-		if i in [3,4,5]:title+="  ·  "+("已亮" if village.lit[i-3] else "点灯")
+		if i in [3,4,5]:
+			var count=village.state.letter_count(village.catalog.neighbors[i-3].id)
+			title+="  ·  "+(("信 %d/%d" % [count,village.catalog.plants.size()]) if count>0 else ("送礼" if village.lit[i-3] else "点灯"))
 		ui.button("travel"+str(i),title,pt.x-94,pt.y-32,188,64,i in [3,4,5] and not village.lit[i-3],20)
 	ui.text("途中随时可以自己走。靠近花圃、树和院灯时，点击提示"+("。" if OS.has_feature("mobile") else "或按 E。"),cx-410,cy+240,820,48,18,"f2e7d0",true)
+
+func handle_letters(id):
+	var index=book.home_index
+	var home=village.catalog.neighbors[index]
+	var plant=village.catalog.plants[book.kind]
+	book.error=""
+	match id:
+		"neighbor0","neighbor1","neighbor2":
+			book.choose(village,id.right(1).to_int())
+		"gift0","gift1","gift2":
+			book.choose(village,index,id.right(1).to_int())
+		"visit_home":
+			show_panel("")
+			navigate(index+3)
+			return
+		"get_crop":
+			selected=book.kind
+			if village.state.data.window_item==plant.item_id:
+				show_panel("harvest")
+			else:
+				show_panel("")
+				var bed=village.plant_ids.find(selected)
+				navigate(2,bed)
+			return
+		"light_home":
+			if not at_home(index) or village.lit[index]:return
+			if village.light_gate(index):g.chime.play()
+			else:book.error="点灯未保存，请重试。"
+		"offer_gift":
+			if not at_home(index) or not village.lit[index] or village.state.received(home.id,plant.item_id) or village.state.count(plant.item_id)<1:return
+			book.confirming=true
+		"cancel_gift":
+			book.confirming=false
+		"send_gift":
+			if not book.confirming or not at_home(index):return
+			book.confirming=false
+			if village.give(index,book.kind):
+				g.chime.play()
+			else:book.error="送礼未保存，物品仍在背包里。"
+		_:return
+	g.refresh()
 
 func handle_panel(id):
 	bag.feedback=""
 	if id=="close":
-		show_panel("")
+		if panel=="letters" and book.confirming:
+			handle_letters("cancel_gift")
+		else:show_panel("")
+	elif panel=="letters":handle_letters(id)
+	elif panel in ["map","bag","harvest"] and id=="letters":open_letters()
 	elif panel=="map" and id.begins_with("travel"):
 		show_panel("")
 		navigate(id.right(1).to_int())
@@ -307,6 +375,7 @@ func handle_panel(id):
 		if id=="bag_seeds":show_panel("bag")
 		elif id=="bag_harvest":show_panel("harvest")
 		elif id=="use_item":use_item()
+		elif id=="choose_neighbor":open_letters(-1,selected)
 		elif id.begins_with("item"):
 			selected=id.trim_prefix("item").to_int()
 			g.refresh()
@@ -321,6 +390,7 @@ func handle(id):
 	match id:
 		"yard":start()
 		"map":show_panel("map")
+		"letters":open_letters()
 		"bag":
 			if g.airborne:g.settle_jump()
 			show_panel(last_category)
@@ -400,6 +470,8 @@ func steer(dt):
 		g.velocity=Vector3.ZERO
 		if destination==2:
 			g.note("到花圃了。走近花圃，点下方按钮就能照料它。")
+		elif destination in [3,4,5]:
+			g.note("到了，"+STOP_NAMES[destination]+"。"+("点院门口的提示送礼或读信。" if village.lit[destination-3] else "先给邻居点亮院灯吧。"))
 		else:
 			g.note("到了，"+STOP_NAMES[destination]+"。")
 		return Vector3.ZERO

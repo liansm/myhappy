@@ -167,7 +167,7 @@ func refresh():
 		"story":dialogue()
 		"rise":ui.clear()
 		"walk":
-			if trip.panel not in ["bag","harvest"]:
+			if trip.panel not in ["bag","harvest","letters"]:
 				ui.roam(got)
 				ui.update_goal(got,indoors)
 				ui.note("")
@@ -320,7 +320,9 @@ func _unhandled_input(e):
 				elif creator.stage=="confirm":action("confirm_character")
 		return
 	if mode=="walk" and trip.panel!="":
-		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_M,KEY_B]:action("close")
+		if e is InputEventKey and e.pressed and not e.echo:
+			if e.keycode in [KEY_ESCAPE,KEY_M,KEY_B]:action("close")
+			elif e.keycode==KEY_L:action("close" if trip.panel=="letters" else "letters")
 		return
 	if mode=="meditation":
 		if e is InputEventKey and e.pressed and not e.echo:
@@ -339,6 +341,7 @@ func _unhandled_input(e):
 			KEY_E:if mode=="walk":action("interact")
 			KEY_M:if mode=="walk":action("map")
 			KEY_B:if mode=="walk":action("bag")
+			KEY_L:if mode=="walk":action("letters")
 			KEY_G:if mode=="walk":action("wave")
 			KEY_H:if mode=="walk":ui.visible=not ui.visible
 			KEY_2:if mode=="story" and step in [0,1,3]:action("choice1")
@@ -820,11 +823,17 @@ func review():
 	if trip.near!=4 or trip.target!=-1:
 		get_tree().quit(10)
 		return
-	action("interact")
+	if not valley.village.lit[0]:action("interact")
 	if not valley.village.lit[0]:
 		get_tree().quit(11)
 		return
 	print("CHECK meadow and lamp passed")
+	action("interact")
+	if trip.panel!="letters" or not ui.has_node("gift2"):
+		get_tree().quit(18)
+		return
+	action("close")
+	print("CHECK neighbor letters passed")
 	action("bag")
 	if trip.panel!="bag" or not ui.has_node("item0"):
 		get_tree().quit(15)

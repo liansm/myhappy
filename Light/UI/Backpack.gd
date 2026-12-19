@@ -98,7 +98,9 @@ func render(ui, trip):
 			plots.append(ui.button("plot"+str(i), "", left+4+i*208, ui.height-143, 200, 76, false, 17))
 		update_plots(village)
 	ui.text(feedback if feedback else hint, x+38, y+499, 529, 39, 18, MINT)
-	var use = ui.button("use_item", label, x+37, y+562, 526, 63, enabled, 22)
+	if harvest:
+		ui.button("choose_neighbor", "送给邻居" if garden.count(plant.item_id) else "邻里来信", x+310, y+562, 253, 63, false, 21)
+	var use = ui.button("use_item", label, x+37, y+562, 253 if harvest else 526, 63, enabled, 22)
 	use.disabled = not enabled
 
 func update_plots(village):

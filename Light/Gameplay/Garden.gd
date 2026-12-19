@@ -2,6 +2,7 @@ extends RefCounted
 
 # No scene, file or system clock dependencies. Time is in Unix seconds.
 const CATALOG = preload("res://Data/garden.json")
+const LETTERS = preload("res://Data/letters.json")
 const STAGES = ["幼苗", "生长", "开花", "成熟"]
 var data: Dictionary
 var kinds: Dictionary = {}
@@ -34,6 +35,15 @@ static func valid_items(garden: Dictionary) -> bool:
 			return false
 		if not crop.get("watered", false) is bool:
 			return false
+	# v0.8.1 records have no letters. A receipt is both the unlock and the reward claim.
+	var letters = garden.get("letters", {})
+	if not letters is Dictionary: return false
+	for home in letters:
+		if not LETTERS.data.has(home) or not letters[home] is Dictionary or garden.lamps.get(home) != true:
+			return false
+		for item in letters[home]:
+			if not LETTERS.data[home].replies.has(item) or item not in displayable or letters[home][item] != true:
+				return false
 	return garden.window_item in displayable
 
 func _init(saved: Dictionary = {}):
@@ -41,6 +51,8 @@ func _init(saved: Dictionary = {}):
 	for key in ["plants", "lamps"]:
 		if not data.get(key) is Dictionary:
 			data[key] = {}
+	if not data.has("letters"):
+		data.letters = {}
 	if not data.has("bag"):
 		data.bag = starter_bag()
 	if not data.has("window_item"):
@@ -94,6 +106,29 @@ func light_gate(home: String) -> bool:
 
 func is_lit(home: String) -> bool:
 	return data.lamps.get(home, false) == true
+
+func received(home: String, item: String) -> bool:
+	return data.letters.get(home, {}).has(item)
+
+func letter_count(home: String = "") -> int:
+	if not home.is_empty():
+		return data.letters.get(home, {}).size()
+	var total = 0
+	for receipts in data.letters.values(): total += receipts.size()
+	return total
+
+func give(home: String, item: String) -> bool:
+	if not is_lit(home) or not LETTERS.data.has(home) or received(home, item):
+		return false
+	var neighbor = LETTERS.data[home]
+	if not neighbor.replies.has(item) or count(item) <= 0 or not kinds.has(neighbor.return_plant):
+		return false
+	var seed_id = kinds[neighbor.return_plant].seed_id
+	data.bag[item] = count(item) - 1
+	data.bag[seed_id] = count(seed_id) + 1
+	if not data.letters.has(home): data.letters[home] = {}
+	data.letters[home][item] = true
+	return true
 
 func water():
 	data.care = data.get("care", 0.0) + CATALOG.data.tree.watering_bonus

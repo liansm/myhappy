@@ -8,6 +8,8 @@ var save_garden: Callable
 var blossoms=[null,null,null]
 var highlights=[]
 var arrangement
+var gift_shelves={}
+var keepsakes={}
 const WINDOW=Vector3(-1.565,.664,-2.534)
 signal changed
 var NAMES = catalog.neighbors.map(func(home): return home.name)
@@ -384,7 +386,9 @@ func arrange_window():
 		arrangement.queue_free()
 	var p=joint(world.inside,WINDOW,"Windowsill")
 	arrangement=p
-	var model=state.displayed().get("model","")
+	make_display(p,state.displayed().get("model",""),true)
+
+func make_display(p,model,illuminate):
 	if model=="pumpkin":
 		cyl(p,Vector3.UP*.021,.042,.165,"945241",.192,32)
 		hoop(p,Vector3.UP*.045,.181,.008,"ffc67b")
@@ -412,7 +416,7 @@ func arrange_window():
 				ball(bunch,pos,Vector3(.174,.054,.083),"75b554",10).rotation.z=side*.61
 			flower_head(bunch,top,model,[-.18,.24,.06][i],-top.normalized())
 		batch(bunch)
-		lamp(p,Vector3(0,.60,.34),"ffdfae",.28,.85)
+		if illuminate:lamp(p,Vector3(0,.60,.34),"ffdfae",.28,.85)
 	batch(p)
 
 func restore(data,writer: Callable):
@@ -420,7 +424,11 @@ func restore(data,writer: Callable):
 	state=Garden.new(data)
 	arrange_window()
 	for i in catalog.neighbors.size():
-		set_lit(i,state.is_lit(catalog.neighbors[i].id))
+		var home=catalog.neighbors[i].id
+		set_lit(i,state.is_lit(home))
+		for plant in catalog.plants:
+			if state.received(home,plant.item_id):show_gift(i,plant)
+		check_keepsake(i)
 	for i in catalog.plots.size():
 		var crop=data.plants.get(catalog.plots[i],{})
 		var kind=catalog.plants.find_custom(func(p): return p.id==crop.get("id",""))
@@ -469,13 +477,61 @@ func decorate(item):
 	arrange_window()
 	return true
 
+func show_gift(i,plant):
+	# The shelf sits on the existing fence, clear of the path and the arrival marker.
+	if not gift_shelves.has(i):
+		var shelf=joint(self,land.layout.homes[i]+Vector3(-2.64,1.079,10.06),"PorchGifts")
+		gift_shelves[i]=shelf
+		box(shelf,Vector3(0,-.06,0),Vector3(2.32,.114,.65),"874232")
+		box(shelf,Vector3.ZERO,Vector3(2.38,.058,.69),"e1a169")
+		for side in [-1,1]:
+			stem(shelf,Vector3(side*.89,-.45,0),Vector3(side*.89,-.067,.265),.045,"8c4737")
+			star(shelf,Vector3(side*.94,-.06,.328),.045,"ffdb78")
+		batch(shelf)
+	var slot=catalog.plants.find_custom(func(p):return p.id==plant.id)
+	var gift=joint(gift_shelves[i],Vector3((slot-1)*.74,.031,0),plant.item_id)
+	gift.scale=Vector3.ONE*1.31
+	gift.rotation.y=.24
+	make_display(gift,plant.model,false)
+
+func check_keepsake(i):
+	var home=catalog.neighbors[i]
+	if keepsakes.has(home.id) or state.letter_count(home.id)<catalog.plants.size():return
+	# Hang a folded paper envelope beside the brass window mobiles.
+	var at=Vector3(-.528+i*.197,[1.324,1.132,1.247][i],-2.345)
+	var p=joint(world.inside,at,"Keepsake_"+home.id)
+	keepsakes[home.id]=p
+	stem(p,Vector3.UP*.04,Vector3.UP*(2.97-at.y),.0026,"dca663")
+	ball(p,Vector3.UP*.111,.012,"*ffc276",8)
+	var paper=joint(p)
+	paper.rotation.z=[.12,-.09,.08][i]
+	box(paper,Vector3.ZERO,Vector3(.159,.106,.009),home.roof[2])
+	var flap=surface([Vector3(-.079,.053,0),Vector3(0,-.014,0),Vector3(.079,.053,0)],
+		[0,1,2],[Vector3.BACK,Vector3.BACK,Vector3.BACK])
+	put(paper,flap,Vector3.BACK*.006,"fff1cc")
+	for side in [-1,1]:
+		stem(paper,Vector3(.078*side,-.051,.006),Vector3(.018*side,.001,.006),.0023,home.roof[0])
+	ball(paper,Vector3(0,-.009,.009),Vector3(.022,.022,.006),home.roof[0],14)
+	star(paper,Vector3(0,-.009,.017),.017,"*ffe784")
+	batch(paper)
+
+func give(i,kind):
+	if i<0 or i>=catalog.neighbors.size() or kind<0 or kind>=catalog.plants.size():return false
+	var plant=catalog.plants[kind]
+	var next=Garden.new(state.data.duplicate(true))
+	if not next.give(catalog.neighbors[i].id,plant.item_id) or not commit(next):return false
+	show_gift(i,plant)
+	check_keepsake(i)
+	return true
+
 func light_gate(i):
-	if not state.light_gate(catalog.neighbors[i].id):return
-	changed.emit()
+	var next=Garden.new(state.data.duplicate(true))
+	if not next.light_gate(catalog.neighbors[i].id) or not commit(next):return false
 	set_lit(i,true)
 	var beacon=poles[i][1]
 	beacon.scale=Vector3.ONE*.18
 	create_tween().tween_property(beacon,"scale",Vector3.ONE,.78).set_trans(Tween.TRANS_SINE)
+	return true
 
 func water():
 	state.water()

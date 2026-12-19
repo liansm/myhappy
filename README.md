@@ -22,6 +22,10 @@
 
 已有档案时，从标题页选择「去小院 · 风铃原野」即可跳过序章。照顾星愿树，种向日葵、蓝铃花或小南瓜，穿过草坡为三位离线邻居点灯。植物生长和院灯状态保存在本机。M 打开地点图，E 互动，H 隐藏或恢复界面。工作区内的 `Media/Videos/Field.mp4` 是场景演示。
 
+**v0.8.2 · 邻里来信**　把收获物带到杏桃、青禾或紫藤家。点亮院灯，再按 E 送礼，邻居会回一封信，附一粒种子。按 L 翻看已收到的信。集齐一户的三封，书店窗边就会挂起一只彩色信封。[送礼和读信](docs/试玩说明.md#邻里来信) · [院门口的礼物](Media/Screenshots/PorchGifts.png) · 本地录像 `Media/Videos/Letters.mp4`。
+
+![杏桃的回信](Media/Screenshots/Letter.png)
+
 **v0.8.1 · 从花圃到书店**　按 B 打开[背包](Media/Screenshots/Backpack.png)，选一块花圃，按 E 播种、浇水和收获。作物离线也会长大。把收获的鲜花插进书店的花瓶，或在窗边摆一个小南瓜。下次打开游戏，窗边仍是你布置的样子。见[试玩步骤](docs/试玩说明.md#从播种到装饰书店)和本地录像 `Media/Videos/Garden.mp4`。
 
 ![书店窗边的向日葵](Media/Screenshots/Windowsill.png)
@@ -55,7 +59,7 @@
 | 路径 | 用途 |
 |---|---|
 | [Light/Assets](Light/Assets/) | 游戏使用的音频、字体、贴图、着色器和外部模型 |
-| [Light/Data](Light/Data/) | 花圃、剧情和画质配置。场景布局由 [Light.tscn](Light/Light.tscn) 管理 |
+| [Light/Data](Light/Data/) | 花圃、邻里来信、剧情和画质配置。场景布局由 [Light.tscn](Light/Light.tscn) 管理 |
 | `Exports/` | 可重新生成的角色、环境模型和数据。默认模型在 `Characters/xiaoman.glb` |
 | `Build/` | Windows 试玩包 `Windows/Light.exe` 和 Android 试玩包 `Android/Light.apk` |
 | [Media/Screenshots](Media/Screenshots/) | 项目截图。录像和试听分别在本地 `Media/Videos/` 和 `Media/Audio/` |

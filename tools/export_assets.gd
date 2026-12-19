@@ -93,7 +93,7 @@ func run():
 	if game.write_model() != OK:
 		errors += 1
 	write_json("world.json",info)
-	for data in ["garden", "dialogues", "quality"]:
+	for data in ["garden", "dialogues", "quality", "letters"]:
 		write_json(data+".json", load("res://Data/"+data+".json").data)
 	print("World assets ", directory, " failures ", errors)
 	quit(errors)
