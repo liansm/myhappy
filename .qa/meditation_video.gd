@@ -13,21 +13,34 @@ func _process(_dt):
 	frame += 1
 	match frame:
 		1:game.action("meditate")
-		10:game.action("preview")
-		139:game.action("guide3")
-		180:game.action("voice1")
-		360:game.action("sound1")
-		534:game.action("voice2")
-		718:game.action("sound2")
-		820:game.action("voice0")
-		856:game.action("guide2")
-		886:game.action("length0")
-		925:
+		12:game.action("sound2")
+		39:game.action("guide3")
+		52:game.action("voice1")
+		263:game.action("voice2")
+		459:
+			game.action("language")
+			game.action("guide1")
+		630:game.action("voice1")
+		821:
+			game.action("voice0")
+			game.action("language")
+			game.action("guide3")
+			game.action("sound1")
+			for control in game.ui.get_children():
+				if control is HSlider:control.value=52
+			game.action("length5")
+		857:
 			game.action("voice1")
 			game.action("begin")
-		1400:game.action("pause")
-		1410:
+		989:game.action("dark")
+		1302:
+			var key=InputEventKey.new()
+			key.pressed=true
+			key.keycode=KEY_SPACE
+			root.push_input(key,true)
+		1412:game.action("pause")
+		1424:
 			game.meditation.stop_audio()
-			for p in [game.music, game.rain, game.birds, game.chime]:p.stop()
-		1422:quit()
+			for p in [game.music,game.rain,game.birds,game.chime]:p.stop()
+		1437:quit()
 	return false

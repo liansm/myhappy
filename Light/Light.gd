@@ -358,6 +358,9 @@ func _unhandled_input(e):
 	if e is InputEventMouseMotion and e.button_mask&MOUSE_BUTTON_MASK_LEFT:drag(-1,e.position,e.relative)
 
 func _input(e):
+	if mode=="meditation" and meditation.curtain.consume(e):
+		get_viewport().set_input_as_handled()
+		return
 	if lotus.opened:
 		lotus.handle_key(e)
 		return
@@ -727,10 +730,42 @@ func review():
 		get_tree().quit(7)
 		return
 	action("pause")
-	simulate(48.)
+	action("dark")
+	propagate_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	simulate(1.)
+	if not get_viewport().disable_3d or meditation.elapsed!=13. or meditation.scene!="playing" or meditation.narration.stream_paused:
+		get_tree().quit(19)
+		return
+	propagate_notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	print("CHECK unfocused meditation passed")
+	var wake_key=InputEventKey.new()
+	wake_key.keycode=KEY_ESCAPE
+	wake_key.pressed=true
+	get_viewport().push_input(wake_key,true)
+	simulate(2.)
+	if get_viewport().disable_3d or meditation.curtain.visible or mode!="meditation" or meditation.scene!="playing":
+		get_tree().quit(20)
+		return
+	print("CHECK dark listening and wake passed")
+	simulate(45.)
 	if meditation.scene!="done":
 		get_tree().quit(8)
 		return
+	action("again")
+	action("length7")
+	action("sound1")
+	action("begin")
+	action("dark")
+	simulate(1.)
+	if meditation.clock_label.text!="59:59" or not meditation.fire or not meditation.readout.is_visible_in_tree():
+		get_tree().quit(21)
+		return
+	simulate(3599.)
+	simulate(1.5)
+	if meditation.scene!="done" or meditation.curtain.visible:
+		get_tree().quit(22)
+		return
+	print("CHECK hour with fireplace passed")
 	action("leave")
 	print("CHECK meditation completed and returned")
 	action("start")

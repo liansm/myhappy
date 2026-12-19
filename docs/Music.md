@@ -17,6 +17,6 @@
 游戏直接读取 [三个 Ogg Vorbis 文件](../Light/Assets/Audio/Lotus/)，不需要语音引擎。重新制作时在仓库根目录运行以下命令。
 
 1. 把两个真人录音的原始文件放入 `.engine/lotus/`，保留 Commons 文件名并将空格换成下划线。《心经》使用第一个版本，文件名以 `layperson.ogg` 结尾。
-2. 按[配音制作说明](Audio.md)准备中文模型与 Python 环境，另安装 `praat-parselmouth`、`pyloudnorm` 和 `imageio-ffmpeg`。
+2. 《大悲咒》仍使用 [Kokoro 中文模型](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2)。解压至 `.engine/audio/kokoro-multi-lang-v1_1/`，在 Python 环境安装 `sherpa-onnx numpy scipy soundfile praat-parselmouth pyloudnorm imageio-ffmpeg`。
 3. 运行 `python tools/chant.py` 生成中文短句，再运行 `python tools/lotus_mix.py`。也可以给后一个脚本传入 `heart`、`compassion` 或 `refuge` 单独制作。三首综合响度约为 −19.6 LUFS。换模型或语速后应重新校听并调整剪辑时间。
 4. 用 Godot 4.8 导入工程。用 `--path Light --script` 加 [.qa/music.gd](../.qa/music.gd) 的绝对路径可复测播放器和冥想联动，需要图形环境与音频设备。

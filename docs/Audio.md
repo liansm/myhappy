@@ -14,16 +14,29 @@
 
 ## 引导配音
 
-[引导词](../Light/Audio/Guidance.gd)包含 3 组，每组 12 句。中文使用 [Kokoro v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)，英文使用 [Kokoro v1.0](https://huggingface.co/hexgrad/Kokoro-82M)。通过 [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html) 在制作阶段离线合成两套音色。发布包仅需配音文件。播放不依赖设备语音、联网或模型推理。
+[引导词](../Light/Audio/Guidance.gd)分为「聆听周围」「自然呼吸」「善待自己」三组，每组 12 句。v0.8.6 在本机使用 [Qwen3-TTS 12Hz 1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) 合成中英文各六种音色。每种音色使用固定的预设说话人、语气指令和一段由该预设合成的参考音频。参考音频的编码随制作工具保存在 [guide_references.npz](../tools/guide_references.npz) 中。游戏仅播放离线 Ogg 文件，无需语音模型，也不录制玩家的声音。
 
-配音保存在 [Voices](../Light/Assets/Audio/Voices/) 中。资源命名如 `zh0_12.ogg`。前两位表示语言，接下来 0 为女声、1 为男声。末尾两位是按引导词原顺序从 00 开始的编号。短版由同一组序号取样。若改动文字或顺序，需要重新生成相应语音并校对。
+| 选择页 | 中文音色 | 英文音色 | 文件前缀 | 预设说话人 |
+| --- | --- | --- | --- | --- |
+| 女声 1 | 轻柔 | Gentle | `zh0`、`en0` | Vivian |
+| 女声 2 | 清亮 | Bright | `zh2`、`en2` | Serena |
+| 女声 3 | 舒缓 | Soft | `zh4`、`en4` | Ono_Anna |
+| 男声 1 | 低沉 | Deep | `zh1`、`en1` | Uncle_Fu |
+| 男声 2 | 温厚 | Warm | `zh3`、`en3` | Ryan |
+| 男声 3 | 清朗 | Clear | `zh5`、`en5` | Dylan（中）、Aiden（英） |
 
-单条人声做去齿音、动态控制、响度匹配与首尾淡化。预留 0.31 秒供背景声降低。播放时环境声与钢琴最多降低 7.5 dB，恢复的时间常数为 0.85 秒。人声控件的 85 表示游戏内的默认相对音量，设备系统音量不变。
+[Voices](../Light/Assets/Audio/Voices/) 中共有 432 条配音。文件末尾两位为从 00 开始的引导词编号。例如 `zh0_12.ogg` 是「轻柔」的「自然呼吸」第一句。试听用当前引导的前两句。确认后，同一语言下更换引导、暂停、黑屏和继续都保留所选音色。`voice_zh` 和 `voice_en` 分别保存选择，0 表示仅文字，1 至 6 对应文件编号加一。切换语言时按对应语言的偏好播放。
+
+1 分钟练习使用每组的第 1、2、6、7、11、12 句，其他时长使用全部 12 句。练习越长，中间各句的间隔越长，最后一句在结束前 10 秒开始。改动文字或顺序后，需同步更新相应语音。
+
+每句修整首尾和过长的停顿，减弱齿音并控制动态，目标响度约为 −21 LUFS。开头留 0.31 秒供背景声降低，环境声与音乐最多降低 7.5 dB，恢复的时间常数为 0.85 秒。中途切换引导时，若剩余时间不足以读完整句，会从下一句开始播放。
 
 ## 重新制作
 
-仓库已包含可直接播放的音频，正常导出无需执行下列操作。若需要重新制作，在项目根目录使用 Python，安装 `numpy scipy soundfile pyloudnorm imageio-ffmpeg sherpa-onnx`。本次制作使用 sherpa-onnx 2.0.4。
+仓库已包含可直接播放的音频，正常运行和导出无需执行这些步骤。
 
-1. 将上表三个作品的高质量 MP3 预览按编号存入 `.engine/audio/`，运行 `python tools/master_audio.py field`。
-2. 从 sherpa-onnx 的 [中文模型包](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2) 和 [英文模型包](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2) 解压到同一目录，保留各模型顶层文件夹。运行 `python tools/guides.py`，再运行 `python tools/master_audio.py voice`。
-3. 用 Godot 重新导入声音。运行 [.qa/meditation.gd](../.qa/meditation.gd) 检查全部配音、试听、静音、自动降低背景音量、暂停和返回。试听新内容并确认文字与语音一致。
+1. **生成引导**　在独立的 Python 环境中安装 `qwen-tts==0.1.1`、`soundfile` 和适配本机 CUDA 的 PyTorch。本次使用 Python 3.12、PyTorch 2.8.0。将上述模型含语音分词器下载至 `.engine/audio/qwen3-custom/`。从仓库根目录运行 `python tools/guides.py`，原始录音写入 `.engine/audio/guided_fixed/`。加 `--samples` 仅生成「自然呼吸」前两句，写入 `.engine/audio/audition/`。可用 `--voices zh0 zh1 --indices 12 --seed 1285` 单独重做。显存紧张时可调小 `--batch`。
+2. **处理声音**　在安装了 `numpy scipy soundfile pyloudnorm imageio-ffmpeg` 的环境中运行 `python tools/master_audio.py voice`。脚本先检查整套原始录音再写入游戏。模型仍有随机性，需检查句首残音、漏读、读音和停顿，异常时保留同一参考音色并换种子重做。
+3. **检查音色**　另装 `sherpa-onnx`，将 [3D-Speaker CAMPPlus 模型](https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx) 放到本地。运行 `python tools/check_voices.py 模型文件路径`。每句与同音色其余 35 句的平均声纹及同语言另五种音色比较。分数用于筛查混入的声音，仍应连续试听整组的语气和节奏。
+4. **检查播放**　用 Godot 重新导入声音。运行 [.qa/meditation.gd](../.qa/meditation.gd) 和 [.qa/dark_screen.gd](../.qa/dark_screen.gd)，检查两句试听、确认与取消、跨句播放、字幕宽度和黑屏唤醒。
+5. **单独更新环境声**　需要更换环境声时，将上表三个作品的高质量 MP3 预览按编号存入 `.engine/audio/`，运行 `python tools/master_audio.py field`。

@@ -80,29 +80,64 @@ def ambience(name, sound_id, offset, length):
     print(name, round(len(x)/RATE, 2), "seconds", flush=True)
 
 
+def ease_pauses(x, sr, power):
+    # Shorten only long stretches of room tone to fit the ten-second cue slots.
+    quiet = power < power.max() * 10 ** (-33 / 10)
+    edges = np.flatnonzero(np.diff(quiet.astype(np.int8)))
+    if quiet[0]:
+        edges = edges[1:]
+    parts = []
+    start = 0
+    for a, b in zip(edges[::2], edges[1::2]):
+        if b - a <= int(.80 * sr):
+            continue
+        # Splice in the middle of the pause, well clear of both consonants.
+        left, right = a + int(.32 * sr), b - int(.32 * sr)
+        fade = np.linspace(0., 1., int(.03*sr), dtype="float32")
+        parts.extend([x[start:left], x[left:left+len(fade)]*(1.-fade) + x[right:right+len(fade)]*fade])
+        start = right + len(fade)
+    return np.concatenate(parts + [x[start:]]) if parts else x
+
+
+def prepare_voice(path):
+    x, sr = sf.read(path, dtype="float32")
+    assert sr == 24000 and x.ndim == 1 and np.isfinite(x).all(), path
+    x = filtered(x, sr, 58, "highpass")
+    # Four reference prompts end within the final syllable. Discard its
+    # continuation at the quietest point before the actual cue begins.
+    if path.stem[:3] in ("zh0", "zh3", "zh4", "zh5"):
+        power = ndimage.uniform_filter1d(x[:sr]**2, int(.1 * sr))
+        a = int(.30 * sr)
+        x = x[a + np.argmin(power[a:int(.46 * sr)]):]
+    power = ndimage.uniform_filter1d(x**2, int(.025 * sr))
+    speech = np.flatnonzero(power > power.max() * 10 ** (-32 / 10))
+    assert speech.size, path
+    bounds = slice(max(0, speech[0] - int(.14*sr)), speech[-1] + int(.18*sr))
+    x = ease_pauses(x[bounds], sr, power[bounds])
+    assert 1.0 < len(x)/sr < 8.35, (path, len(x)/sr)
+    x = level(x, sr, -21.)
+    # Attenuate bright consonants only during brief sibilant peaks.
+    air = filtered(x, sr, 5500, "highpass", 1)
+    s = ndimage.uniform_filter1d(air ** 2, int(.025 * sr))
+    x -= air * (.08 + .30 * np.clip(s / .003, 0., 1.))
+    x = smooth_peaks(x, sr, .46, .026, .023, .50)
+    x = level(x, sr, -21.)
+    x = .8 * np.tanh(x / .8)
+    x[:360] *= np.linspace(0., 1., 360)
+    x[-1440:] *= np.linspace(1., 0., 1440)
+    return np.pad(x, (int(sr*.31), int(sr*.10))), sr
+
+
 def speech():
+    from guides import RECORDINGS, VOICES, lines
     dst = DEST / "Voices"
     dst.mkdir(exist_ok=True)
-    files = sorted((ROOT / "speech").glob("*.wav"))
-    assert len(files) == 144
-    for path in files:
-        x, sr = sf.read(path, dtype="float32")
-        assert sr == 24000 and 1.2 < len(x)/sr < 8
-        x = filtered(x, sr, 74, "highpass")
-        # Soften sibilants without muffling vowels.
-        air = filtered(x, sr, 5200, "highpass", 1)
-        s = ndimage.uniform_filter1d(air ** 2, int(.023 * sr))
-        x -= air * (.13 + .33 * np.clip(s / .0025, 0., 1.))
-        x = level(x, sr, -20.5)
-        x = smooth_peaks(x, sr, .31, .045, .033, .66)
-        x = level(x, sr, -20.)
-        x = .6 * np.tanh(x/.6)
-        x[:240] *= np.linspace(0., 1., 240)
-        x[-720:] *= np.linspace(1., 0., 720)
-        # A short lead-in allows room for the ambience to recede.
-        x = np.pad(x, (int(sr*.31), int(sr*.08)))
-        sf.write(dst / (path.stem + ".ogg"), x, sr, compression_level=.62)
-    print("Mastered", len(files), "voice clips", flush=True)
+    files = [RECORDINGS / f"{key}_{i:02}.wav" for key in VOICES for i in range(len(lines))]
+    # Check the entire set before replacing any shipped clip.
+    prepared = [(path.stem, *prepare_voice(path)) for path in files]
+    for name, x, sr in prepared:
+        sf.write(dst / (name + ".ogg"), x, sr, compression_level=.68)
+    print("Mastered", len(prepared), "voice clips", flush=True)
 
 
 if __name__ == "__main__":

@@ -104,6 +104,13 @@ func test():
 	g.simulate(.65)
 	p._process(.65)
 	check(p.player.volume_linear<.37 and m.narration.playing,"guide ducks vocal")
+	g.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var position_before = p.player.get_playback_position()
+	await create_timer(.35).timeout
+	check(not p.paused and not p.player.stream_paused and p.player.get_playback_position()>position_before,"meditation music advances without focus")
+	# Timer callbacks run after node processing. Resume input before the next mixer tick.
+	await process_frame
+	g.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	g.action("pause")
 	await process_frame
 	check(p.player.stream_paused,"pause in meditation")

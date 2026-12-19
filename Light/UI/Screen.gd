@@ -135,6 +135,7 @@ func sparkle(x,y,r):
 	p.color=Color(GOLD)
 	add_child(p)
 	p.position=Vector2(x,y)
+	return p
 
 func header(home=true):
 	if home:button("home","返回标题",34,29,132,51,false,18)
